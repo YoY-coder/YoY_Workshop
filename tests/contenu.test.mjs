@@ -1,0 +1,50 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { lireEntete, lireNoeud, idYoutube, debutVideo, lireTelechargement, construireArbre, lireReglages } from "../outils/contenu.mjs";
+
+test("un titre avec deux-points marche sans guillemets", () => {
+  const { champs } = lireEntete("---\ntitre: ID gems : 2 min de matière\nPrérequis:\n  - resampling\n---\ncorps");
+  assert.equal(champs.titre, "ID gems : 2 min de matière");
+  assert.deepEqual(champs.prerequis, ["resampling"]);
+});
+
+test("liens YouTube reconnus", () => {
+  for (const l of ["https://www.youtube.com/watch?v=dQw4w9WgXcQ", "https://youtu.be/dQw4w9WgXcQ?si=abc", "https://youtube.com/shorts/dQw4w9WgXcQ", "dQw4w9WgXcQ"]) {
+    assert.equal(idYoutube(l), "dQw4w9WgXcQ");
+  }
+  assert.equal(idYoutube("https://vimeo.com/123"), null);
+  assert.equal(debutVideo("https://youtu.be/dQw4w9WgXcQ?t=1m30s"), 90);
+});
+
+test("téléchargements : fichier local ou lien externe", () => {
+  assert.deepEqual(lireTelechargement("Preset | basse.vital"), { nom: "Preset", lien: "fichiers/basse.vital", externe: false, fichierLocal: "basse.vital" });
+  assert.equal(lireTelechargement("Pack | https://dropbox.com/x").externe, true);
+});
+
+test("nœud vide = bientôt ; sections tip et exercice", () => {
+  assert.equal(lireNoeud("a", "---\ntitre: A\n---\n## Tip\n\n## Exercice\n").noeud.bientot, true);
+  const { noeud } = lireNoeud("b", "---\ntitre: B\n---\n## Tip\nUn tip\n## Exercice\nFaire\n\nTexte <!-- caché -->");
+  assert.match(noeud.tip, /Un tip/);
+  assert.match(noeud.exercice, /Faire/);
+  assert.doesNotMatch(noeud.exercice, /caché/);
+});
+
+test("arbre : prérequis par fichier ou par titre, inconnus et boucles ignorés", () => {
+  const r = construireArbre([
+    { id: "a", texte: "---\ntitre: Alpha\nbranche: X\n---\n" },
+    { id: "b", texte: "---\ntitre: Beta\nbranche: X\nprerequis: alpha, inconnu\n---\n" },
+    { id: "c", texte: "---\ntitre: Gamma\nbranche: Y\nprerequis:\n  - b\n  - d\n---\n" },
+    { id: "d", texte: "---\ntitre: Delta\nbranche: Y\nprerequis: c\n---\n" },
+  ], lireReglages("ordre_des_branches:\n  - Y\n  - X"));
+  assert.deepEqual(r.noeuds.b.prerequis, ["a"]);
+  assert.deepEqual(r.noeuds.a.suivants, ["b"]);
+  assert.equal(r.noeuds.c.niveau, 2);
+  assert.equal(r.branches[0].nom, "Y");
+  assert.ok(r.avertissements.some((a) => a.includes("inconnu")));
+  assert.ok(r.avertissements.some((a) => a.includes("boucle")));
+});
+
+test("réglages : le Google Form passe avant l'e-mail", () => {
+  assert.equal(lireReglages("formulaire_lien: https://forms.gle/x\nformulaire_email: a@b.fr").demande, "https://forms.gle/x");
+  assert.match(lireReglages("formulaire_email: a@b.fr").demande, /^mailto:a@b\.fr\?subject=/);
+});

@@ -1,0 +1,49 @@
+/* =====================================================================
+   APPARENCE DU SITE : toutes les couleurs et les polices sont ici.
+   Change une valeur, enregistre, recharge la page : c'est tout.
+   Les couleurs s'écrivent en code hexadécimal (#rrggbb).
+   Pour en choisir une : chercher « color picker » dans Google.
+   ===================================================================== */
+
+:root {
+  /* --- Polices --- */
+  --police-texte: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --police-titres: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --taille-texte: 17px;
+
+  /* --- Fond et texte --- */
+  --fond: #0f1115;            /* fond de la page */
+  --fond-carte: #181b22;      /* fond des cartes et des nœuds */
+  --fond-carte-survol: #20242d;
+  --bordure: #2b303b;         /* traits fins */
+  --texte: #e8e9ed;           /* texte principal */
+  --texte-doux: #9aa0ad;      /* texte secondaire */
+
+  /* --- Couleur principale (boutons, liens) --- */
+  --accent: #f2b84b;
+  --texte-sur-accent: #15120a;
+
+  /* --- États des nœuds --- */
+  --fait: #4cc38a;            /* nœud « je l'ai fait » */
+  --fait-fond: #14291f;
+  --bientot: #5b606b;         /* nœud sans contenu pour l'instant */
+  --alerte: #e8875b;          /* prérequis pas encore fait */
+  --alerte-fond: #2a1d16;
+
+  /* --- Flèches de l'arbre --- */
+  --fleche: #3b414e;
+  --fleche-active: #8a92a3;
+
+  /* --- Une couleur par branche (dans l'ordre de reglages.txt) --- */
+  --branche-1: #f2b84b;
+  --branche-2: #e66b6b;
+  --branche-3: #8b7cf6;
+  --branche-4: #4fb3d9;
+  --branche-5: #5fcf8f;
+  --branche-6: #e57fc0;
+  --branche-7: #c9d35a;
+  --branche-8: #7d9bbd;
+
+  /* --- Formes --- */
+  --arrondi: 10px;
+}

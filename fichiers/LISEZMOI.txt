@@ -1,0 +1,5 @@
+Pose ici les fichiers à télécharger (presets, racks .adg, samples, PDF...).
+Ensuite, dans la fiche du nœud, ajoute une ligne sous « telechargements: »
+  - Nom affiché | nom-du-fichier.adg
+Évite les espaces et les accents dans les noms de fichiers.
+Limite : 25 Mo par fichier envoyé depuis le site GitHub. Au-delà, ou pour de gros packs, utilise plutôt un lien Dropbox.

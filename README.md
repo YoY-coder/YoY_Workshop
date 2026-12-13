@@ -1,0 +1,16 @@
+# Arbre de compétences
+
+Les techniques des masterclass de production musicale (sound design, mix, compo, workflow Ableton),
+présentées comme un arbre de compétences.
+
+**Pour ajouter ou modifier du contenu : lire [GUIDE.md](GUIDE.md).**
+
+## Technique (pour qui code)
+
+- Site statique, sans serveur. `npm run build` lit `noeuds/*.md`, `reglages.txt`, `apparence.css`, `fichiers/`
+  et fabrique `dist/` (HTML + JS sans framework).
+- `npm start` : aperçu sur http://localhost:8080 avec refabrication automatique.
+- `npm test` : tests de la lecture du contenu (`outils/contenu.mjs`).
+- Mise en ligne : GitHub Pages, par `.github/workflows/mise-en-ligne.yml` à chaque push sur `main`.
+- Progression : uniquement dans `site/progression.js` (localStorage). Pour passer à des comptes,
+  fournir un stockage `{ lire(), ecrire(etat) }` (promesses acceptées) à `Progression.utiliserStockage()`.
