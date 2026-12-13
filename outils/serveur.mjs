@@ -3,7 +3,7 @@
 // Lancer avec : npm start
 
 import { createServer } from "node:http";
-import { readFileSync, existsSync, statSync, watch } from "node:fs";
+import { readFileSync, existsSync, statSync, watch, mkdirSync } from "node:fs";
 import { join, dirname, extname, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { construire } from "./construire.mjs";
@@ -28,7 +28,8 @@ function refaire() {
 refaire();
 
 let minuterie;
-for (const d of ["noeuds", "fichiers", "site"]) {
+mkdirSync(join(racine, "shop"), { recursive: true });
+for (const d of ["noeuds", "shop", "fichiers", "site"]) {
   watch(join(racine, d), { recursive: true }, () => {
     clearTimeout(minuterie);
     minuterie = setTimeout(refaire, 200);

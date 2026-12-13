@@ -62,3 +62,24 @@ test("liens Dropbox et Google Drive : téléchargement direct", () => {
   const autre = lienDirect("https://wetransfer.com/downloads/abc");
   assert.equal(autre.direct, false);
 });
+
+import { lirePrix, construireShop } from "../outils/shop.mjs";
+
+test("shop : prix, lien Dropbox direct, techniques liées", () => {
+  assert.deepEqual(lirePrix("Prix libre"), { texte: "Prix libre", gratuit: true });
+  assert.deepEqual(lirePrix("0 €"), { texte: "Gratuit", gratuit: true });
+  assert.deepEqual(lirePrix("9 €"), { texte: "9 €", gratuit: false });
+  const r = construireShop([
+    { id: "b", texte: "---\ntitre: Pack B\nordre: 2\ngumroad: https://x.gumroad.com/l/b\n---\n" },
+    { id: "a", texte: "---\ntitre: Pack A\nordre: 1\nimage: pochette-a.jpg\ntelechargement: https://www.dropbox.com/scl/fo/x/y?rlkey=z&dl=0\nnoeuds:\n  - Alpha\n  - inconnu\n---\nSuper pack" },
+  ], { alpha: { id: "alpha", titre: "Alpha" } });
+  assert.deepEqual(r.packs.map((p) => p.id), ["a", "b"]);
+  const a = r.packs[0];
+  assert.equal(a.telechargement.lien, "https://www.dropbox.com/scl/fo/x/y?rlkey=z&dl=1");
+  assert.equal(a.telechargement.dossier, true);
+  assert.equal(a.image, "fichiers/pochette-a.jpg");
+  assert.deepEqual(a.noeuds, ["alpha"]);
+  assert.match(a.description, /Super pack/);
+  assert.ok(r.avertissements.some((x) => x.includes("inconnu")));
+  assert.deepEqual(r.fichiersLocaux, [{ pack: "a", fichier: "pochette-a.jpg" }]);
+});

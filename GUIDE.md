@@ -12,7 +12,9 @@ en **une à deux minutes**.
 |---|---|
 | `noeuds/` | **Un fichier par technique.** C'est là que tu passes 95 % de ton temps. |
 | `noeuds/_modele.md` | Le modèle à copier pour créer un nœud (il n'apparaît pas sur le site). |
-| `fichiers/` | Les fichiers à télécharger (presets, racks, samples, PDF). |
+| `shop/` | **Un fichier par pack** de samples pour l'onglet Shop. |
+| `shop/_modele.md` | Le modèle à copier pour ajouter un pack. |
+| `fichiers/` | Les fichiers à télécharger (presets, racks, samples, PDF) et les pochettes des packs. |
 | `reglages.txt` | Nom du site, phrase d'accueil, lien « Il me manque un truc », ordre des branches. |
 | `apparence.css` | Toutes les couleurs et les polices. |
 | `GUIDE.md` | Ce guide. |
@@ -169,7 +171,45 @@ Colle le lien tel quel : le site le transforme tout seul en téléchargement dir
 
 ---
 
-## 6. Changer le nom du site, le lien « Il me manque un truc », l'ordre des branches
+## 6. Le Shop : donner tes packs de samples
+
+L'onglet **Shop** apparaît dans le menu dès qu'il y a au moins un pack.
+
+1. Ouvre le dossier `shop/`, puis `_modele.md`, et copie son texte (icône **Copy raw file**).
+2. Dans `shop/`, **Add file** ▸ **Create new file**, nom par exemple `id-gems-vol-1.md`, colle et remplis :
+
+```
+---
+titre: ID Gems Vol. 1
+prix: prix libre
+image: id-gems-vol-1.jpg
+telechargement: https://www.dropbox.com/scl/fo/xxxx/yyyy?rlkey=zzzz&dl=0
+gumroad: https://tonnom.gumroad.com/l/idgems
+contenu: 80 samples WAV, 24 bits, 320 Mo
+noeuds:
+  - id-gems-2-min-de-matiere
+---
+
+Des happy accidents tirés de mes sessions Vital, prêts à poser.
+```
+
+3. **Commit changes**.
+
+- **prix** : `gratuit`, `prix libre` ou un prix (`9 €`). C'est seulement l'étiquette affichée sur la carte.
+- **telechargement** : le lien de partage Dropbox du pack (fichier .zip ou dossier), collé tel quel.
+  Il donne un bouton **⬇ Télécharger gratuitement** qui lance le téléchargement direct.
+- **gumroad** : facultatif. À côté du téléchargement, il donne un bouton **♥ Soutenir sur Gumroad**
+  pour ceux qui veulent te payer quand même. Sans lien Dropbox, le bouton devient « Récupérer sur Gumroad ».
+- **image** : la pochette, de préférence carrée. Envoie-la dans `fichiers/` (voir la partie 5) et écris son nom.
+  Vide = un petit ♫ à la place.
+- **noeuds** : les techniques qui vont avec. Le pack est alors aussi proposé en bas de leur fiche.
+- **ordre** : facultatif, un nombre pour choisir l'ordre d'affichage (1 en premier).
+
+Retirer un pack : supprime son fichier (trois points `...` ▸ **Delete file**).
+
+---
+
+## 7. Changer le nom du site, le lien « Il me manque un truc », l'ordre des branches
 
 Tout est dans `reglages.txt`, avec des explications à l'intérieur.
 
@@ -177,6 +217,7 @@ Tout est dans `reglages.txt`, avec des explications à l'intérieur.
 - `formulaire_lien:` colle le lien de ton Google Form (il passe en priorité).
 - `formulaire_email:` sinon, ton adresse : le lien ouvrira la messagerie de la personne.
   **⚠ Pour l'instant c'est une adresse bidon (`ton-adresse@exemple.fr`) : à remplacer.**
+- `shop_titre:` et `shop_intro:` le nom de l'onglet Shop et sa phrase d'accueil.
 - `ordre_des_branches:` la première est mise en avant comme « point de départ ».
 
 Créer un Google Form : [forms.google.com](https://forms.google.com) ▸ **Vierge** ▸ une question
@@ -184,7 +225,7 @@ Créer un Google Form : [forms.google.com](https://forms.google.com) ▸ **Vierg
 
 ---
 
-## 7. Changer les couleurs et les polices
+## 8. Changer les couleurs et les polices
 
 Ouvre `apparence.css`. Chaque ligne est commentée : `--fond` pour le fond, `--accent` pour la couleur
 des boutons, `--branche-1` à `--branche-8` pour les couleurs des branches, etc.
@@ -192,7 +233,7 @@ Change le code couleur (par exemple `#f2b84b`), **Commit changes**, et c'est en 
 
 ---
 
-## 8. Vérifier que la mise en ligne s'est bien passée
+## 9. Vérifier que la mise en ligne s'est bien passée
 
 Onglet **Actions** de ton projet sur GitHub :
 
@@ -207,7 +248,7 @@ mise en ligne ▸ **publier** ▸ étape **Run npm run build**, avec un ⚠.
 
 ---
 
-## 9. Bon à savoir
+## 10. Bon à savoir
 
 - **La progression** (cases « je l'ai fait », « reprendre où j'en étais ») est enregistrée dans le navigateur de
   chaque participant. Elle ne te remonte pas, et elle ne suit pas d'un téléphone à un ordinateur.

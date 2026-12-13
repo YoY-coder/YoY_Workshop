@@ -6,6 +6,7 @@ import { readFileSync, readdirSync, existsSync, rmSync, mkdirSync, cpSync, write
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { construireArbre, lireReglages } from "./contenu.mjs";
+import { construireShop } from "./shop.mjs";
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(racine, "dist");
@@ -20,6 +21,22 @@ export function construire({ silencieux = false } = {}) {
     .map((f) => ({ id: f.replace(/\.md$/i, ""), texte: readFileSync(join(dossierNoeuds, f), "utf8") }));
 
   const arbre = construireArbre(fichiers, reglages);
+
+  // Le Shop : un fichier par pack dans shop/ (dossier facultatif)
+  const dossierShop = join(racine, "shop");
+  const fichiersShop = existsSync(dossierShop)
+    ? readdirSync(dossierShop)
+      .filter((f) => f.toLowerCase().endsWith(".md") && !f.startsWith("_"))
+      .sort()
+      .map((f) => ({ id: f.replace(/\.md$/i, ""), texte: readFileSync(join(dossierShop, f), "utf8") }))
+    : [];
+  const shop = construireShop(fichiersShop, arbre.noeuds);
+  arbre.avertissements.push(...shop.avertissements);
+  for (const { pack, fichier } of shop.fichiersLocaux) {
+    if (!existsSync(join(racine, "fichiers", fichier))) {
+      arbre.avertissements.push(`shop/${pack}.md : le fichier « ${fichier} » est introuvable dans le dossier fichiers/`);
+    }
+  }
 
   // Les fichiers à télécharger cités doivent exister dans fichiers/
   for (const n of Object.values(arbre.noeuds)) {
@@ -38,7 +55,11 @@ export function construire({ silencieux = false } = {}) {
   cpSync(join(racine, "fichiers"), join(dist, "fichiers"), { recursive: true });
 
   const donnees = {
-    site: { nom: reglages.nom, sousTitre: reglages.sousTitre, texteDemande: reglages.texteDemande, demande: reglages.demande },
+    site: {
+      nom: reglages.nom, sousTitre: reglages.sousTitre, texteDemande: reglages.texteDemande, demande: reglages.demande,
+      shopTitre: reglages.shopTitre, shopIntro: reglages.shopIntro,
+    },
+    packs: shop.packs,
     branches: arbre.branches,
     noeuds: arbre.noeuds,
   };
@@ -50,7 +71,7 @@ export function construire({ silencieux = false } = {}) {
 
   if (!silencieux) {
     const nb = Object.keys(arbre.noeuds).length;
-    console.log(`✔ Site fabriqué : ${nb} nœuds dans ${arbre.branches.length} branches.`);
+    console.log(`✔ Site fabriqué : ${nb} nœuds dans ${arbre.branches.length} branches, ${shop.packs.length} pack(s) dans le Shop.`);
     if (!reglages.demande) console.log("⚠ reglages.txt : ni formulaire_lien ni formulaire_email, le lien « Il me manque un truc » est masqué.");
     for (const a of arbre.avertissements) console.log(`⚠ ${a}`);
   }

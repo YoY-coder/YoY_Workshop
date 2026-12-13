@@ -7,7 +7,7 @@ présentées comme un arbre de compétences.
 
 ## Technique (pour qui code)
 
-- Site statique, sans serveur. `npm run build` lit `noeuds/*.md`, `reglages.txt`, `apparence.css`, `fichiers/`
+- Site statique, sans serveur. `npm run build` lit `noeuds/*.md`, `shop/*.md`, `reglages.txt`, `apparence.css`, `fichiers/`
   et fabrique `dist/` (HTML + JS sans framework).
 - `npm start` : aperçu sur http://localhost:8080 avec refabrication automatique.
 - `npm test` : tests de la lecture du contenu (`outils/contenu.mjs`).

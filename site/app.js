@@ -243,6 +243,12 @@
     }
     if (n.exercice) html += '<section class="bloc bloc-exercice"><h2>Exercice</h2><div class="texte">' + n.exercice + "</div></section>";
     if (n.texte) html += '<section class="bloc"><div class="texte">' + n.texte + "</div></section>";
+    var lies = packsDuNoeud(id);
+    if (lies.length) {
+      html += '<section class="bloc"><h2>Dans le ' + echapper(D.site.shopTitre) + "</h2>" + lies.map(function (p) {
+        return '<div class="pack-mini"><div class="pack-mini-entete"><a href="#/shop" class="pack-mini-titre">' + echapper(p.titre) + '</a> <span class="etiquette' + (p.gratuit ? " etiquette-gratuit" : "") + '">' + echapper(p.prix) + '</span></div><div class="pack-boutons">' + boutonsPack(p) + "</div></div>";
+      }).join("") + "</section>";
+    }
 
     html += '<div class="voisins">';
     html += '<section class="voisins-colonne"><h2>Avant</h2>' + (n.prerequis.length ? n.prerequis.map(function (p) { return puce(p, D.noeuds[p].brancheId !== n.brancheId); }).join("") : '<p class="vide">Aucun prérequis : on peut commencer par ici.</p>') + "</section>";
@@ -263,6 +269,50 @@
   }
 
   // ------------------------------------------------------------------
+  // Le Shop : un fichier par pack dans le dossier shop/
+  // ------------------------------------------------------------------
+  var packs = D.packs || [];
+
+  function boutonsPack(p) {
+    var html = "";
+    if (p.telechargement) {
+      var t = p.telechargement;
+      var attributs = t.local ? " download" : t.direct ? "" : ' target="_blank" rel="noopener"';
+      html += '<a class="bouton bouton-accent" href="' + echapper(t.lien) + '"' + attributs + ">⬇ " + (p.gratuit ? "Télécharger gratuitement" : "Télécharger") +
+        (t.dossier ? ' <span class="telechargement-detail">(.zip)</span>' : "") + (t.direct ? "" : " ↗") + "</a>";
+    }
+    if (p.gumroad) {
+      html += '<a class="bouton bouton-discret" href="' + echapper(p.gumroad) + '" target="_blank" rel="noopener">' +
+        (p.telechargement ? "♥ Soutenir sur Gumroad" : p.gratuit ? "Récupérer sur Gumroad" : "Acheter sur Gumroad") + " ↗</a>";
+    }
+    return html;
+  }
+
+  function pageShop() {
+    var html = '<section class="shop"><h1 class="titre-section">' + echapper(D.site.shopTitre) + "</h1>";
+    if (D.site.shopIntro) html += '<p class="accroche">' + echapper(D.site.shopIntro) + "</p>";
+    if (!packs.length) html += '<p class="vide">Rien pour l’instant, reviens bientôt.</p>';
+    html += '<div class="packs">';
+    packs.forEach(function (p) {
+      html += '<article class="pack" id="pack-' + echapper(p.id) + '">' +
+        (p.image ? '<img class="pack-image" src="' + echapper(p.image) + '" alt="" loading="lazy">' : '<div class="pack-image pack-image-vide" aria-hidden="true">♫</div>') +
+        '<div class="pack-corps"><div class="pack-entete"><h2 class="pack-titre">' + echapper(p.titre) + "</h2>" +
+        '<span class="etiquette' + (p.gratuit ? " etiquette-gratuit" : "") + '">' + echapper(p.prix) + "</span></div>" +
+        (p.details ? '<p class="pack-details">' + echapper(p.details) + "</p>" : "") +
+        (p.description ? '<div class="texte pack-description">' + p.description + "</div>" : "") +
+        (p.noeuds.length ? '<p class="pack-noeuds">Va avec : ' + p.noeuds.map(function (id) { return '<a href="' + lienNoeud(id) + '">' + echapper(D.noeuds[id].titre) + "</a>"; }).join(", ") + "</p>" : "") +
+        '<div class="pack-boutons">' + boutonsPack(p) + "</div></div></article>";
+    });
+    html += "</div></section>";
+    main.innerHTML = html;
+    document.title = D.site.shopTitre + " · " + D.site.nom;
+  }
+
+  function packsDuNoeud(id) {
+    return packs.filter(function (p) { return p.noeuds.indexOf(id) !== -1; });
+  }
+
+  // ------------------------------------------------------------------
   // Navigation
   // ------------------------------------------------------------------
   function idCourant() {
@@ -273,13 +323,17 @@
   var pageAffichee = null;
   function afficher() {
     var id = idCourant();
-    var cle = id ? "n:" + id : "accueil";
+    var estShop = /^#\/shop\/?$/.test(location.hash);
+    var cle = id ? "n:" + id : estShop ? "shop" : "accueil";
     var memePage = cle === pageAffichee;
     var defilement = window.scrollY;
     var zone = document.getElementById("zone-arbre");
     var defilementArbre = zone ? zone.scrollLeft : 0;
     if (id) pageFiche(id);
+    else if (estShop) pageShop();
     else pageAccueil();
+    document.getElementById("onglet-shop").classList.toggle("est-actif", estShop);
+    document.getElementById("onglet-arbre").classList.toggle("est-actif", !estShop);
     compteur();
     if (memePage) {
       window.scrollTo(0, defilement);
@@ -302,6 +356,13 @@
   document.getElementById("bouton-zero").addEventListener("click", function () {
     if (window.confirm("Effacer toutes les cases « je l’ai fait » et le dernier nœud consulté ?")) P.toutEffacer();
   });
+
+  var ongletShop = document.getElementById("onglet-shop");
+  if (packs.length) {
+    ongletShop.textContent = D.site.shopTitre;
+    ongletShop.hidden = false;
+    document.getElementById("onglet-arbre").hidden = false;
+  }
 
   var demande = document.getElementById("lien-demande");
   if (D.site.demande) {

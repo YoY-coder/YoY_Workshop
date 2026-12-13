@@ -12,7 +12,13 @@
 <body>
   <a class="evitement" href="#contenu">Aller au contenu</a>
   <header class="entete">
-    <a class="entete-nom" href="#/">__NOM_DU_SITE__</a>
+    <div class="entete-gauche">
+      <a class="entete-nom" href="#/">__NOM_DU_SITE__</a>
+      <nav class="entete-onglets" aria-label="Sections">
+        <a href="#/" id="onglet-arbre" hidden>Techniques</a>
+        <a href="#/shop" id="onglet-shop" hidden></a>
+      </nav>
+    </div>
     <div class="entete-actions">
       <span class="compteur" id="compteur" title="Nœuds marqués « je l'ai fait »"></span>
       <button type="button" class="bouton bouton-discret" id="bouton-hasard" title="Ouvrir une fiche au hasard">🎲 <span>Au hasard</span></button>

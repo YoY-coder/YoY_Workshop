@@ -329,6 +329,8 @@ export function lireReglages(texte) {
     nom: champs.nom_du_site || champs.nom || "Arbre de compétences",
     sousTitre: champs.sous_titre || "",
     texteDemande: champs.texte_du_lien || "Il me manque un truc",
+    shopTitre: champs.shop_titre || "Shop",
+    shopIntro: champs.shop_intro || "",
     demande,
     branches: enListe(champs.ordre_des_branches || champs.branches),
   };
