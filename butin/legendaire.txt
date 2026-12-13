@@ -1,0 +1,3 @@
+# LOTS LÉGENDAIRES : une ligne par lot, sous la forme   Nom du lot | lien Dropbox
+# ⚠ Le lot ci-dessous est un EXEMPLE avec un faux lien : remplace-le par le tien.
+(exemple) Pack exclusif : les ID gems de l'année | https://www.dropbox.com/scl/fo/exemple31/exclusif?rlkey=exemple&dl=0

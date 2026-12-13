@@ -330,6 +330,13 @@ export function lireReglages(texte) {
     sousTitre: champs.sous_titre || "",
     texteDemande: champs.texte_du_lien || "Il me manque un truc",
     shopTitre: champs.shop_titre || "Shop",
+    rouletteTitre: champs.roulette_titre || "Roulette",
+    titresDeNiveau: enListe(champs.titres_de_niveau),
+    garantie: parseInt(champs.garantie_tous_les, 10),
+    raretes: Object.fromEntries(["commun", "rare", "epique", "legendaire"].map((id) => {
+      const [nom, chance] = String(champs[id] || "").split("|").map((x) => x.trim());
+      return [id, { nom: nom || "", chance: chance === undefined || chance === "" ? NaN : Number(chance.replace("%", "").replace(",", ".")) }];
+    })),
     shopIntro: champs.shop_intro || "",
     demande,
     branches: enListe(champs.ordre_des_branches || champs.branches),

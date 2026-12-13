@@ -7,6 +7,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { construireArbre, lireReglages } from "./contenu.mjs";
 import { construireShop } from "./shop.mjs";
+import { construireButin, RARETES } from "./butin.mjs";
 
 const racine = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(racine, "dist");
@@ -38,6 +39,21 @@ export function construire({ silencieux = false } = {}) {
     }
   }
 
+  // La roulette : un fichier par rareté dans butin/ (dossier facultatif)
+  const textesButin = {};
+  for (const r of RARETES) {
+    const f = join(racine, "butin", `${r.id}.txt`);
+    textesButin[r.id] = existsSync(f) ? readFileSync(f, "utf8") : "";
+  }
+  const butin = construireButin(textesButin, reglages);
+  arbre.avertissements.push(...butin.avertissements);
+  for (const { source, fichier } of butin.fichiersLocaux) {
+    if (!existsSync(join(racine, "fichiers", fichier))) {
+      arbre.avertissements.push(`${source} : le fichier « ${fichier} » est introuvable dans le dossier fichiers/`);
+    }
+  }
+  const nbLots = butin.raretes.reduce((n, r) => n + r.lots.length, 0);
+
   // Les fichiers à télécharger cités doivent exister dans fichiers/
   for (const n of Object.values(arbre.noeuds)) {
     for (const t of n.telechargements) {
@@ -58,7 +74,9 @@ export function construire({ silencieux = false } = {}) {
     site: {
       nom: reglages.nom, sousTitre: reglages.sousTitre, texteDemande: reglages.texteDemande, demande: reglages.demande,
       shopTitre: reglages.shopTitre, shopIntro: reglages.shopIntro,
+      rouletteTitre: reglages.rouletteTitre, titresDeNiveau: reglages.titresDeNiveau,
     },
+    roulette: { raretes: butin.raretes, garantie: butin.garantie },
     packs: shop.packs,
     branches: arbre.branches,
     noeuds: arbre.noeuds,
@@ -71,7 +89,7 @@ export function construire({ silencieux = false } = {}) {
 
   if (!silencieux) {
     const nb = Object.keys(arbre.noeuds).length;
-    console.log(`✔ Site fabriqué : ${nb} nœuds dans ${arbre.branches.length} branches, ${shop.packs.length} pack(s) dans le Shop.`);
+    console.log(`✔ Site fabriqué : ${nb} nœuds dans ${arbre.branches.length} branches, ${shop.packs.length} pack(s) dans le Shop, ${nbLots} lot(s) dans la roulette.`);
     if (!reglages.demande) console.log("⚠ reglages.txt : ni formulaire_lien ni formulaire_email, le lien « Il me manque un truc » est masqué.");
     for (const a of arbre.avertissements) console.log(`⚠ ${a}`);
   }

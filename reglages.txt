@@ -18,6 +18,30 @@ texte_du_lien: Il me manque un truc
 shop_titre: Shop
 shop_intro: Mes packs de samples, à télécharger. Presque tout est gratuit pour les participants aux masterclass ; si tu veux soutenir, le lien Gumroad est là.
 
+# --- La roulette (les lots sont dans le dossier butin/, un fichier par rareté) ---
+# L'onglet n'apparaît que s'il y a au moins un lot.
+roulette_titre: Roulette
+# Pour chaque rareté : le nom affiché | la chance en %
+commun: Commun | 60
+rare: Rare | 28
+epique: Épique | 10
+legendaire: Légendaire | 2
+# Filet de sécurité : au moins un lot Rare ou mieux tous les N tirages
+garantie_tous_les: 10
+
+# --- Les titres de niveau (le dernier reste pour tous les niveaux suivants) ---
+titres_de_niveau:
+  - Bidouilleur
+  - Apprenti sound designer
+  - Chasseur de happy accidents
+  - Tordeur de presets
+  - Sculpteur de basses
+  - Architecte du groove
+  - Alchimiste du resampling
+  - Sound designer
+  - Maître des ID gems
+  - Légende de la MAO
+
 # --- Ordre d'affichage des branches ---
 # La première est mise en avant comme point de départ.
 # Une branche qui n'est pas dans cette liste s'affiche quand même, à la fin.

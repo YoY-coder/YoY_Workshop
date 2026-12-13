@@ -1,0 +1,9 @@
+# LOTS COMMUNS : une ligne par lot, sous la forme   Nom du lot | lien Dropbox
+# Les lignes qui commencent par # sont ignorées.
+# ⚠ Les lots ci-dessous sont des EXEMPLES avec de faux liens : remplace-les par les tiens.
+(exemple) ID gem #01 : nappe granuleuse | https://www.dropbox.com/scl/fi/exemple01/id-gem-01.wav?rlkey=exemple&dl=0
+(exemple) ID gem #02 : texture métallique | https://www.dropbox.com/scl/fi/exemple02/id-gem-02.wav?rlkey=exemple&dl=0
+(exemple) ID gem #03 : souffle filtré | https://www.dropbox.com/scl/fi/exemple03/id-gem-03.wav?rlkey=exemple&dl=0
+(exemple) One-shot : kick sale | https://www.dropbox.com/scl/fi/exemple04/kick-sale.wav?rlkey=exemple&dl=0
+(exemple) One-shot : clap granuleux | https://www.dropbox.com/scl/fi/exemple05/clap.wav?rlkey=exemple&dl=0
+(exemple) One-shot : impact sourd | https://www.dropbox.com/scl/fi/exemple06/impact.wav?rlkey=exemple&dl=0

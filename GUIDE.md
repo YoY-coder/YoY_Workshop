@@ -14,6 +14,7 @@ en **une à deux minutes**.
 | `noeuds/_modele.md` | Le modèle à copier pour créer un nœud (il n'apparaît pas sur le site). |
 | `shop/` | **Un fichier par pack** de samples pour l'onglet Shop. |
 | `shop/_modele.md` | Le modèle à copier pour ajouter un pack. |
+| `butin/` | **Les lots de la roulette** : un fichier texte par rareté. |
 | `fichiers/` | Les fichiers à télécharger (presets, racks, samples, PDF) et les pochettes des packs. |
 | `reglages.txt` | Nom du site, phrase d'accueil, lien « Il me manque un truc », ordre des branches. |
 | `apparence.css` | Toutes les couleurs et les polices. |
@@ -209,7 +210,53 @@ Retirer un pack : supprime son fichier (trois points `...` ▸ **Delete file**).
 
 ---
 
-## 7. Changer le nom du site, le lien « Il me manque un truc », l'ordre des branches
+## 7. La roulette : tickets, niveaux et lots à gagner
+
+Les élèves gagnent de l'XP et des **tickets** en avançant :
+
+| Action | Gain |
+|---|---|
+| « Je l'ai fait » sur une fiche | +1 ticket, +100 XP |
+| « J'ai fait l'exercice » (case sous l'exercice) | +1 ticket, +50 XP |
+| Passer un niveau | +1 ticket |
+| Chaque semaine où l'élève apprend | +1 ticket |
+| Réviser un nœud fait (bouton « Réviser » sur l'accueil) | +10 XP, 5 fois par jour maximum |
+
+Les niveaux n'ont pas de fin. Un ticket = un tirage à la roulette, qui donne un lot au hasard. L'élève le retrouve
+ensuite dans **Ma collection**, téléchargeable à volonté. On ne retombe jamais sur un lot déjà gagné tant qu'il en
+reste de nouveaux : chaque lot que tu ajoutes redonne de l'intérêt à la roulette.
+
+**Ajouter des lots**
+
+Dans le dossier `butin/`, il y a un fichier par rareté : `commun.txt`, `rare.txt`, `epique.txt`, `legendaire.txt`.
+Ouvre-le, clique sur le crayon ✏️ et ajoute **une ligne par lot** :
+
+```
+ID gem #12 : drone qui craque | https://www.dropbox.com/scl/fi/xxxx/id-gem-12.wav?rlkey=yyyy&dl=0
+Preset Vital : rolling bass | https://www.dropbox.com/scl/fi/xxxx/rolling-bass.vital?rlkey=yyyy&dl=0
+```
+
+Avant la barre `|` : le nom que l'élève découvre en gagnant. Après : le lien de partage Dropbox, collé tel quel
+(fichier ou dossier, comme pour les téléchargements). Tu peux coller des dizaines de lignes d'un coup.
+
+- **⚠ Les lots actuels sont des exemples avec de faux liens** (ils commencent par « (exemple) ») : supprime ces lignes
+  et mets les tiens.
+- **Ne change pas le lien d'un lot** une fois en ligne : c'est lui qui sert à reconnaître le lot dans les collections.
+  Le nom, lui, peut changer sans souci.
+- **Retirer un lot** : supprime sa ligne. Il disparaît aussi des collections.
+- L'onglet **🎟 Roulette** et la jauge de niveau en haut n'apparaissent que s'il y a au moins un lot.
+
+**Régler les chances, les noms et les titres de niveau** : dans `reglages.txt`, partie « La roulette ».
+Par exemple `rare: Rare | 28` veut dire : nom affiché « Rare », 28 % de chances. Le « filet de sécurité » garantit
+au moins un lot Rare ou mieux tous les 10 tirages. Les titres de niveau (« Bidouilleur », « Sound designer »…) se
+changent dans la même partie, un par ligne.
+
+**À savoir** : tout est enregistré dans le navigateur de l'élève (comme les cases « je l'ai fait »), et un petit malin
+qui fouille le code de la page peut trouver les liens. Ne mets donc dans la roulette que ce que tu acceptes de donner.
+
+---
+
+## 8. Changer le nom du site, le lien « Il me manque un truc », l'ordre des branches
 
 Tout est dans `reglages.txt`, avec des explications à l'intérieur.
 
@@ -225,7 +272,7 @@ Créer un Google Form : [forms.google.com](https://forms.google.com) ▸ **Vierg
 
 ---
 
-## 8. Changer les couleurs et les polices
+## 9. Changer les couleurs et les polices
 
 Ouvre `apparence.css`. Chaque ligne est commentée : `--fond` pour le fond, `--accent` pour la couleur
 des boutons, `--branche-1` à `--branche-8` pour les couleurs des branches, etc.
@@ -233,7 +280,7 @@ Change le code couleur (par exemple `#f2b84b`), **Commit changes**, et c'est en 
 
 ---
 
-## 9. Vérifier que la mise en ligne s'est bien passée
+## 10. Vérifier que la mise en ligne s'est bien passée
 
 Onglet **Actions** de ton projet sur GitHub :
 
@@ -248,7 +295,7 @@ mise en ligne ▸ **publier** ▸ étape **Run npm run build**, avec un ⚠.
 
 ---
 
-## 10. Bon à savoir
+## 11. Bon à savoir
 
 - **La progression** (cases « je l'ai fait », « reprendre où j'en étais ») est enregistrée dans le navigateur de
   chaque participant. Elle ne te remonte pas, et elle ne suit pas d'un téléphone à un ordinateur.

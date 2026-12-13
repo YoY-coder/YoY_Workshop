@@ -44,6 +44,13 @@
   --branche-7: #c9d35a;
   --branche-8: #7d9bbd;
 
+  /* --- Roulette : une couleur par rareté --- */
+  --rarete-commun: #9aa0ad;
+  --rarete-rare: #4fb3d9;
+  --rarete-epique: #a77cf6;
+  --rarete-legendaire: #f2b84b;
+  --barre-xp: #f2b84b;        /* la barre d'XP */
+
   /* --- Formes --- */
   --arrondi: 10px;
 }

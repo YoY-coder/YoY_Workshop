@@ -17,10 +17,11 @@
       <nav class="entete-onglets" aria-label="Sections">
         <a href="#/" id="onglet-arbre" hidden>Techniques</a>
         <a href="#/shop" id="onglet-shop" hidden></a>
+        <a href="#/roulette" id="onglet-roulette" hidden></a>
       </nav>
     </div>
     <div class="entete-actions">
-      <span class="compteur" id="compteur" title="Nœuds marqués « je l'ai fait »"></span>
+      <a class="jauge" id="jauge" href="#/roulette" hidden></a>
       <button type="button" class="bouton bouton-discret" id="bouton-hasard" title="Ouvrir une fiche au hasard">🎲 <span>Au hasard</span></button>
       <a class="bouton bouton-accent" id="lien-demande" target="_blank" rel="noopener" hidden></a>
     </div>
@@ -33,9 +34,12 @@
       <button type="button" class="lien-bouton" id="bouton-zero">Remettre ma progression à zéro</button></p>
   </footer>
 
+  <div class="toasts" id="toasts" aria-live="polite"></div>
   <noscript><p class="noscript">Ce site a besoin de JavaScript pour fonctionner.</p></noscript>
   <script src="donnees.js"></script>
   <script src="progression.js"></script>
+  <script src="jeu.js"></script>
+  <script src="roulette.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

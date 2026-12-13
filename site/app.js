@@ -8,6 +8,9 @@
 
   var D = window.ARBRE;
   var P = window.Progression;
+  var J = window.Jeu;
+  var R = window.PageRoulette;
+  var revisionEnAttente = null;
   var main = document.getElementById("contenu");
   var CLE_VUE = "arbre-competences:vue";
 
@@ -60,7 +63,9 @@
     if (!choix.length) choix = tousLesIds.slice();
     if (choix.length > 1) choix = choix.filter(function (id) { return id !== actuel; });
     var id = choix[Math.floor(Math.random() * choix.length)];
-    if (id) location.hash = lienNoeud(id);
+    if (!id) return;
+    if (seulementFaits) revisionEnAttente = id;
+    location.hash = lienNoeud(id);
   }
 
   // ------------------------------------------------------------------
@@ -79,8 +84,36 @@
   }
 
   function compteur() {
-    var nb = P.faits().filter(function (id) { return D.noeuds[id]; }).length;
-    document.getElementById("compteur").textContent = nb + " / " + tousLesIds.length + " faits";
+    var j = document.getElementById("jauge");
+    if (!R.existe()) return;
+    var s = J.stats(P.instantane(), D);
+    j.hidden = false;
+    j.title = "Niveau " + s.niveau + (s.titre ? " · " + s.titre : "") + " · " + s.xpNiveau + " / " + s.xpPourSuivant + " XP · " + s.tickets + " ticket(s)";
+    j.innerHTML = '<span class="jauge-niveau">Niv. ' + s.niveau + '</span><span class="jauge-barre"><span style="width:' + Math.round((100 * s.xpNiveau) / s.xpPourSuivant) + '%"></span></span>' +
+      '<span class="jauge-tickets' + (s.tickets ? " a-des-tickets" : "") + '">🎟 ' + s.tickets + "</span>";
+  }
+
+  // Petites bulles « +100 XP », « Niveau 3 ! »
+  var statsPrecedentes = J.stats(P.instantane(), D);
+  function bulle(texte, classe) {
+    var zone = document.getElementById("toasts");
+    var b = document.createElement("div");
+    b.className = "toast" + (classe ? " " + classe : "");
+    b.textContent = texte;
+    zone.appendChild(b);
+    setTimeout(function () { b.classList.add("toast-sortie"); }, 3200);
+    setTimeout(function () { b.remove(); }, 3700);
+  }
+  function feterLesGains() {
+    var s = J.stats(P.instantane(), D);
+    var avant = statsPrecedentes;
+    statsPrecedentes = s;
+    if (!R.existe()) return;
+    var gains = [];
+    if (s.xp > avant.xp) gains.push("+" + (s.xp - avant.xp) + " XP");
+    if (s.ticketsGagnes > avant.ticketsGagnes) gains.push("+" + (s.ticketsGagnes - avant.ticketsGagnes) + " 🎟");
+    if (gains.length) bulle(gains.join("  ·  "));
+    if (s.niveau > avant.niveau) bulle("Niveau " + s.niveau + (s.titre ? " : " + s.titre : "") + " !", "toast-niveau");
   }
 
   // ------------------------------------------------------------------
@@ -113,7 +146,8 @@
       '<button type="button" data-vue="liste" aria-pressed="' + (vue === "liste") + '">Liste</button></div></div>';
     html += '<p class="legende"><span class="legende-item"><span class="pastille pastille-fait"></span>fait</span>' +
       '<span class="legende-item"><span class="pastille pastille-bientot"></span>bientôt</span>' +
-      '<span class="legende-item"><span class="fleche-legende">→</span>conseillé de voir avant</span></p>';
+      '<span class="legende-item"><span class="fleche-legende">→</span>conseillé de voir avant</span>' +
+      '<span class="legende-item legende-compte">' + nbFaits + " / " + tousLesIds.length + " faites</span></p>";
     html += "</section>";
     html += vue === "arbre" ? '<section class="zone-arbre" id="zone-arbre"></section>' : vueListe();
 
@@ -241,7 +275,11 @@
           (t.dossier ? ' <span class="telechargement-detail">(.zip)</span>' : "") + (t.direct ? "" : " ↗") + "</a></li>";
       }).join("") + "</ul></section>";
     }
-    if (n.exercice) html += '<section class="bloc bloc-exercice"><h2>Exercice</h2><div class="texte">' + n.exercice + "</div></section>";
+    if (n.exercice) {
+      var exo = P.estExerciceFait(id);
+      html += '<section class="bloc bloc-exercice"><h2>Exercice</h2><div class="texte">' + n.exercice + "</div>" +
+        '<label class="case-fait case-exercice' + (exo ? " est-fait" : "") + '"><input type="checkbox" id="case-exercice"' + (exo ? " checked" : "") + "> <span>J’ai fait l’exercice</span></label></section>";
+    }
     if (n.texte) html += '<section class="bloc"><div class="texte">' + n.texte + "</div></section>";
     var lies = packsDuNoeud(id);
     if (lies.length) {
@@ -265,7 +303,13 @@
     document.getElementById("case-fait").addEventListener("change", function (ev) {
       P.marquer(id, ev.target.checked);
     });
+    var caseExo = document.getElementById("case-exercice");
+    if (caseExo) caseExo.addEventListener("change", function (ev) { P.marquerExercice(id, ev.target.checked); });
     P.noterVisite(id);
+    if (revisionEnAttente === id) {
+      revisionEnAttente = null;
+      if (P.estFait(id)) P.noterRevision();
+    }
   }
 
   // ------------------------------------------------------------------
@@ -324,16 +368,19 @@
   function afficher() {
     var id = idCourant();
     var estShop = /^#\/shop\/?$/.test(location.hash);
-    var cle = id ? "n:" + id : estShop ? "shop" : "accueil";
+    var estRoulette = /^#\/roulette\/?$/.test(location.hash) && R.existe();
+    var cle = id ? "n:" + id : estShop ? "shop" : estRoulette ? "roulette" : "accueil";
     var memePage = cle === pageAffichee;
     var defilement = window.scrollY;
     var zone = document.getElementById("zone-arbre");
     var defilementArbre = zone ? zone.scrollLeft : 0;
     if (id) pageFiche(id);
     else if (estShop) pageShop();
+    else if (estRoulette) R.afficher(main);
     else pageAccueil();
     document.getElementById("onglet-shop").classList.toggle("est-actif", estShop);
-    document.getElementById("onglet-arbre").classList.toggle("est-actif", !estShop);
+    document.getElementById("onglet-roulette").classList.toggle("est-actif", estRoulette);
+    document.getElementById("onglet-arbre").classList.toggle("est-actif", !estShop && !estRoulette);
     compteur();
     if (memePage) {
       window.scrollTo(0, defilement);
@@ -363,6 +410,12 @@
     ongletShop.hidden = false;
     document.getElementById("onglet-arbre").hidden = false;
   }
+  var ongletRoulette = document.getElementById("onglet-roulette");
+  if (R.existe()) {
+    ongletRoulette.textContent = "🎟 " + D.site.rouletteTitre;
+    ongletRoulette.hidden = false;
+    document.getElementById("onglet-arbre").hidden = false;
+  }
 
   var demande = document.getElementById("lien-demande");
   if (D.site.demande) {
@@ -373,13 +426,21 @@
 
   window.addEventListener("hashchange", afficher);
   P.abonner(function () {
+    feterLesGains();
+    compteur();
+    // Pendant le tirage, la page Roulette gère elle-même son affichage
+    if (R.enCours()) return;
     // On ne redessine pas la fiche pendant qu'on coche (la vidéo continuerait de jouer)
     var c = document.getElementById("case-fait");
     if (c && idCourant()) {
-      var fait = P.estFait(idCourant());
-      c.checked = fait;
-      c.parentNode.classList.toggle("est-fait", fait);
-      compteur();
+      var id = idCourant();
+      c.checked = P.estFait(id);
+      c.parentNode.classList.toggle("est-fait", c.checked);
+      var e = document.getElementById("case-exercice");
+      if (e) {
+        e.checked = P.estExerciceFait(id);
+        e.parentNode.classList.toggle("est-fait", e.checked);
+      }
       return;
     }
     afficher();

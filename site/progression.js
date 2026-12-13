@@ -15,16 +15,29 @@
   var CLE = "arbre-competences:progression:v1";
 
   function etatVide() {
-    return { version: 1, faits: {}, dernierVu: null };
+    return { version: 1, faits: {}, exercices: {}, revisions: {}, tirages: [], dernierVu: null };
+  }
+
+  function estObjet(x) {
+    return x && typeof x === "object" && !Array.isArray(x);
   }
 
   function nettoyer(brut) {
     var e = etatVide();
-    if (brut && typeof brut === "object") {
-      if (brut.faits && typeof brut.faits === "object") e.faits = brut.faits;
+    if (estObjet(brut)) {
+      if (estObjet(brut.faits)) e.faits = brut.faits;
+      if (estObjet(brut.exercices)) e.exercices = brut.exercices;
+      if (estObjet(brut.revisions)) e.revisions = brut.revisions;
+      if (Array.isArray(brut.tirages)) e.tirages = brut.tirages.filter(function (t) { return t && typeof t.lot === "string"; });
       if (typeof brut.dernierVu === "string") e.dernierVu = brut.dernierVu;
     }
     return e;
+  }
+
+  /** "2026-12-13" dans le fuseau de la personne */
+  function aujourdhui() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
   /** Stockage dans le navigateur. lire() et ecrire() peuvent aussi renvoyer des promesses. */
@@ -88,6 +101,30 @@
       if (etat.dernierVu === id) return;
       etat.dernierVu = id;
       sauver();
+    },
+    /** Case « j'ai fait l'exercice » */
+    estExerciceFait: function (id) {
+      return Object.prototype.hasOwnProperty.call(etat.exercices, id);
+    },
+    marquerExercice: function (id, fait) {
+      if (fait) etat.exercices[id] = new Date().toISOString();
+      else delete etat.exercices[id];
+      sauver();
+    },
+    /** Une révision (fiche déjà faite ouverte avec « Réviser ») : on compte par jour */
+    noterRevision: function () {
+      var jour = aujourdhui();
+      etat.revisions[jour] = (etat.revisions[jour] || 0) + 1;
+      sauver();
+    },
+    /** Un tirage de la roulette : { lot, rarete, date } */
+    noterTirage: function (lot, rarete) {
+      etat.tirages.push({ lot: lot, rarete: rarete, date: new Date().toISOString() });
+      sauver();
+    },
+    /** Copie complète de la progression, pour les calculs du jeu (jeu.js) */
+    instantane: function () {
+      return JSON.parse(JSON.stringify(etat));
     },
     /** Tout effacer */
     toutEffacer: function () {
