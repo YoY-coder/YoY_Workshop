@@ -140,17 +140,32 @@ telechargements:
 
 Avant la barre `|` : le nom affiché sur le bouton. Après : le nom du fichier.
 
-**Cas 2 : un gros fichier ou un pack (Dropbox, Google Drive, WeTransfer…)**
+**Cas 2 : un fichier ou un dossier de ton Dropbox (samples, packs, gros fichiers)**
 
-Copie le lien de partage depuis Dropbox, et mets-le après la barre :
+Le fichier reste sur ton Dropbox. Le site affiche juste un bouton **⬇ Télécharger** :
+la personne clique, et le téléchargement démarre tout de suite, sans passer par la page Dropbox.
+
+1. Sur dropbox.com (ou dans l'appli Dropbox), survole le fichier ou le dossier ▸ **Partager**.
+2. Vérifie que l'accès est réglé sur **« Toute personne disposant du lien »** (et pas « Personnes invitées seulement »).
+3. Clique sur **Copier le lien**.
+4. Dans le fichier du nœud, colle ce lien après la barre `|` :
 
 ```
 telechargements:
-  - Pack de samples ID gems | https://www.dropbox.com/s/xxxx/pack.zip?dl=1
+  - Kick ID gem | https://www.dropbox.com/scl/fi/xxxx/kick-id-gem.wav?rlkey=yyyy&dl=0
+  - Pack de samples ID gems | https://www.dropbox.com/scl/fo/xxxx/yyyy?rlkey=zzzz&dl=0
   - Preset Vital | basse-trance.vital
 ```
 
-Astuce Dropbox : remplace `dl=0` par `dl=1` à la fin du lien pour que le téléchargement démarre directement.
+Colle le lien tel quel : le site le transforme tout seul en téléchargement direct.
+
+- **Un dossier** Dropbox se télécharge en un seul fichier `.zip` (le bouton l'indique).
+- **Mettre à jour un pack** : remplace ou ajoute des fichiers dans ce dossier Dropbox. Le lien ne change pas,
+  donc rien à modifier sur le site.
+- Ça marche aussi avec un lien de **fichier Google Drive** (partagé en « Tous les utilisateurs disposant du lien »).
+- Un lien d'un autre site (WeTransfer, etc.) s'ouvre simplement dans un nouvel onglet, marqué ↗.
+- Limite Dropbox : avec un compte gratuit, les liens partagés peuvent télécharger environ 20 Go par jour au total
+  (200 Go avec un compte payant). Largement assez pour une dizaine de participants ; à surveiller si le site grandit.
 
 ---
 

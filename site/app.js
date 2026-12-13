@@ -234,7 +234,11 @@
     if (n.tip) html += '<section class="bloc bloc-tip"><h2>Tip</h2><div class="texte">' + n.tip + "</div></section>";
     if (n.telechargements.length) {
       html += '<section class="bloc"><h2>À télécharger</h2><ul class="telechargements">' + n.telechargements.map(function (t) {
-        return '<li><a class="bouton bouton-discret" href="' + echapper(t.lien) + '"' + (t.externe ? ' target="_blank" rel="noopener"' : " download") + ">⬇ " + echapper(t.nom) + (t.externe ? " ↗" : "") + "</a></li>";
+        // Lien direct (fichier du site, Dropbox, Google Drive) : le téléchargement démarre sans quitter la page.
+        // Autre lien : il s'ouvre dans un nouvel onglet (signalé par ↗).
+        var attributs = !t.externe ? " download" : t.direct ? "" : ' target="_blank" rel="noopener"';
+        return '<li><a class="bouton bouton-discret" href="' + echapper(t.lien) + '"' + attributs + ">⬇ " + echapper(t.nom) +
+          (t.dossier ? ' <span class="telechargement-detail">(.zip)</span>' : "") + (t.direct ? "" : " ↗") + "</a></li>";
       }).join("") + "</ul></section>";
     }
     if (n.exercice) html += '<section class="bloc bloc-exercice"><h2>Exercice</h2><div class="texte">' + n.exercice + "</div></section>";

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { lireEntete, lireNoeud, idYoutube, debutVideo, lireTelechargement, construireArbre, lireReglages } from "../outils/contenu.mjs";
+import { lienDirect, lireEntete, lireNoeud, idYoutube, debutVideo, lireTelechargement, construireArbre, lireReglages } from "../outils/contenu.mjs";
 
 test("un titre avec deux-points marche sans guillemets", () => {
   const { champs } = lireEntete("---\ntitre: ID gems : 2 min de matière\nPrérequis:\n  - resampling\n---\ncorps");
@@ -17,7 +17,7 @@ test("liens YouTube reconnus", () => {
 });
 
 test("téléchargements : fichier local ou lien externe", () => {
-  assert.deepEqual(lireTelechargement("Preset | basse.vital"), { nom: "Preset", lien: "fichiers/basse.vital", externe: false, fichierLocal: "basse.vital" });
+  assert.deepEqual(lireTelechargement("Preset | basse.vital"), { nom: "Preset", lien: "fichiers/basse.vital", externe: false, direct: true, dossier: false, fichierLocal: "basse.vital" });
   assert.equal(lireTelechargement("Pack | https://dropbox.com/x").externe, true);
 });
 
@@ -47,4 +47,18 @@ test("arbre : prérequis par fichier ou par titre, inconnus et boucles ignorés"
 test("réglages : le Google Form passe avant l'e-mail", () => {
   assert.equal(lireReglages("formulaire_lien: https://forms.gle/x\nformulaire_email: a@b.fr").demande, "https://forms.gle/x");
   assert.match(lireReglages("formulaire_email: a@b.fr").demande, /^mailto:a@b\.fr\?subject=/);
+});
+
+test("liens Dropbox et Google Drive : téléchargement direct", () => {
+  const f = lienDirect("https://www.dropbox.com/scl/fi/abc123/kick.wav?rlkey=xyz&st=k1&dl=0");
+  assert.equal(f.lien, "https://www.dropbox.com/scl/fi/abc123/kick.wav?rlkey=xyz&st=k1&dl=1");
+  assert.equal(f.direct, true);
+  assert.equal(f.dossier, false);
+  const d = lienDirect("https://www.dropbox.com/scl/fo/abc123/def?rlkey=xyz");
+  assert.equal(d.lien, "https://www.dropbox.com/scl/fo/abc123/def?rlkey=xyz&dl=1");
+  assert.equal(d.dossier, true);
+  assert.equal(lienDirect("https://dropbox.com/s/abc/pack.zip?raw=1").lien, "https://www.dropbox.com/s/abc/pack.zip?dl=1");
+  assert.equal(lienDirect("https://drive.google.com/file/d/1AbC_d/view?usp=sharing").lien, "https://drive.google.com/uc?export=download&id=1AbC_d");
+  const autre = lienDirect("https://wetransfer.com/downloads/abc");
+  assert.equal(autre.direct, false);
 });

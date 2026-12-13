@@ -100,15 +100,50 @@ export function debutVideo(lien) {
 // Téléchargements : "Nom affiché | fichier-ou-lien" ou juste "fichier-ou-lien"
 // ---------------------------------------------------------------------------
 
+/**
+ * Transforme un lien de partage en lien de téléchargement direct quand c'est possible :
+ * - Dropbox (fichier ou dossier) : dl=1, le dossier arrive en .zip ;
+ * - Google Drive (fichier) : lien « uc?export=download ».
+ * Les autres liens restent tels quels (ils ouvrent la page du site concerné).
+ */
+export function lienDirect(lien) {
+  let url;
+  try {
+    url = new URL(lien);
+  } catch {
+    return { lien, direct: false, dossier: false };
+  }
+  const hote = url.hostname.toLowerCase();
+  if (hote === "dropbox.com" || hote.endsWith(".dropbox.com")) {
+    if (hote === "dl.dropboxusercontent.com") return { lien: url.href, direct: true, dossier: false };
+    url.hostname = "www.dropbox.com";
+    url.searchParams.delete("raw");
+    url.searchParams.set("dl", "1");
+    const dossier = /^\/(scl\/fo|sh)\//.test(url.pathname);
+    return { lien: url.href, direct: true, dossier };
+  }
+  if (hote === "drive.google.com") {
+    const id = url.pathname.match(/\/file\/d\/([^/]+)/)?.[1] || (url.pathname === "/open" || url.pathname === "/uc" ? url.searchParams.get("id") : null);
+    if (id) return { lien: `https://drive.google.com/uc?export=download&id=${encodeURIComponent(id)}`, direct: true, dossier: false };
+  }
+  return { lien: url.href, direct: false, dossier: false };
+}
+
 export function lireTelechargement(texte) {
   const [a, b] = String(texte).split("|").map((x) => x.trim());
   const cible = b || a;
   const externe = /^https?:\/\//i.test(cible);
-  const local = externe ? null : cible.replace(/^\/?(fichiers\/)?/, "");
+  if (externe) {
+    const d = lienDirect(cible);
+    return { nom: b ? a : "Télécharger", lien: d.lien, externe: true, direct: d.direct, dossier: d.dossier, fichierLocal: null };
+  }
+  const local = cible.replace(/^\/?(fichiers\/)?/, "");
   return {
-    nom: b ? a : (externe ? "Télécharger" : local.split("/").pop()),
-    lien: externe ? cible : `fichiers/${local.split("/").map(encodeURIComponent).join("/")}`,
-    externe,
+    nom: b ? a : local.split("/").pop(),
+    lien: `fichiers/${local.split("/").map(encodeURIComponent).join("/")}`,
+    externe: false,
+    direct: true,
+    dossier: false,
     fichierLocal: local,
   };
 }
