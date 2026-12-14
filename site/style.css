@@ -366,7 +366,7 @@ h1, h2, h3 { font-weight: 500; letter-spacing: .01em; }
 
 .entete { background: color-mix(in srgb, var(--fond) 82%, transparent); }
 .entete-nom { font-weight: 600; font-size: 1rem; letter-spacing: .16em; text-transform: uppercase; }
-.entete-nom::first-letter { color: var(--accent); }
+.entete-nom-accent { color: var(--accent); }
 .entete-onglets a { font-family: var(--police-titres); font-size: .68rem; letter-spacing: .12em; text-transform: uppercase; padding: 7px 10px; }
 .entete-onglets a.est-actif { background: transparent; color: var(--accent); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 0; }
 .jauge-niveau { font-family: var(--police-titres); font-size: .72rem; letter-spacing: .1em; }

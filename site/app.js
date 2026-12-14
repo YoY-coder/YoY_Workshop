@@ -338,6 +338,7 @@
       });
       html += "</ul></section>";
     });
+    if (!outils.length) html += '<p class="vide">Les premiers outils arrivent bientôt.</p>';
     html += "</section>";
     main.innerHTML = html;
     document.title = D.site.toolboxTitre + " · " + D.site.nom;
@@ -421,12 +422,11 @@
     ongletShop.hidden = false;
     document.getElementById("onglet-arbre").hidden = false;
   }
+  // La Toolbox est toujours dans le menu, même vide (elle affiche alors « bientôt »)
   var ongletToolbox = document.getElementById("onglet-toolbox");
-  if (outils.length) {
-    ongletToolbox.textContent = D.site.toolboxTitre;
-    ongletToolbox.hidden = false;
-    document.getElementById("onglet-arbre").hidden = false;
-  }
+  ongletToolbox.textContent = D.site.toolboxTitre;
+  ongletToolbox.hidden = false;
+  document.getElementById("onglet-arbre").hidden = false;
   var ongletRoulette = document.getElementById("onglet-roulette");
   if (R.existe()) {
     ongletRoulette.textContent = "◈ " + D.site.rouletteTitre;
@@ -442,6 +442,12 @@
     a.setAttribute("data-onglet-page", p.id);
     nav.appendChild(a);
     document.getElementById("onglet-arbre").hidden = false;
+  });
+
+  // Le nom du site : les majuscules du premier mot en orange (YoY → Y et Y orange, o blanc)
+  var nomSite = document.querySelector(".entete-nom");
+  nomSite.innerHTML = echapper(D.site.nom).replace(/^\S+/, function (mot) {
+    return mot.replace(/[A-ZÀ-Ý]/g, function (l) { return '<span class="entete-nom-accent">' + l + "</span>"; });
   });
 
   var demande = document.getElementById("lien-demande");
