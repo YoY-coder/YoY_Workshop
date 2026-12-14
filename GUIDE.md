@@ -212,7 +212,8 @@ Admin ▸ **Roulette** ▸ choisis la rareté (Commun, Rare, Épique, Légendair
 - **Lien** : le lien de partage Dropbox, collé tel quel (fichier ou dossier, comme pour les téléchargements).
 
 - **IDGems mélodiques** (en **vert**), **IDGems voix** (en **bleu clair**) et **IDGems drums et percs** (en **jaune**)
-  et **IDGems basse** (en **bleu foncé**) : quatre familles à part, entre Rare et Épique (10 % de chances chacune). Quand un élève en gagne une, un grand « Bravo ! » à sa couleur s'affiche. Pour un fichier son (.wav, .mp3…), un bouton **▶ Écouter**
+  **IDGems basse** (en **bleu foncé**) et **IDGems FX** (en **rose**) : cinq familles à part, entre Rare et Épique
+  (10 % de chances chacune). Quand un élève en gagne une, un grand « Bravo ! » à sa couleur s'affiche. Pour un fichier son (.wav, .mp3…), un bouton **▶ Écouter**
   permet d'en écouter un aperçu, directement depuis Dropbox, sans le télécharger.
 - Les familles sans lot n'apparaissent pas dans la roulette : leurs chances sont réparties entre les autres.
 - **Ne change pas le lien d'un lot** une fois en ligne : c'est lui qui sert à reconnaître le lot dans les collections.
