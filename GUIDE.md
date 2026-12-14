@@ -229,7 +229,7 @@ Admin ▸ **Roulette** ▸ choisis la rareté (Commun, Rare, Épique, Légendair
 - L'onglet **🎟 Roulette** et la jauge de niveau en haut n'apparaissent que s'il y a au moins un lot.
 
 **Régler les chances, les noms et les titres de niveau** : admin ▸ **Réglages**. Chaque rareté a un nom affiché
-et une chance en % (Rare : 28 %). Le « filet de sécurité » garantit au moins un lot Rare ou mieux tous les 10 tirages.
+et une chance en % (Rare : 38 %). Le « filet de sécurité » garantit au moins un lot Rare ou mieux tous les 10 tirages.
 Les titres de niveau (« Bidouilleur », « Sound designer »…) se changent au même endroit.
 
 **À savoir** : tout est enregistré dans le navigateur de l'élève (comme les cases « je l'ai fait »), et un petit malin

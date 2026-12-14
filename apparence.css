@@ -55,7 +55,7 @@
 
   /* --- Roulette : une couleur par rareté --- */
   --rarete-commun: #8e979f;
-  --rarete-rare: #e9e1d3;
+  --rarete-rare: #2ee66b;
   /* --- Roulette : une couleur par famille de lot --- */
   --famille-melodique: #3dff8f; /* IDGem mélodique : vert vif */
   --famille-voix: #7fd8ff;      /* IDGem voix : bleu clair */

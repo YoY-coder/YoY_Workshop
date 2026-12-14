@@ -15,10 +15,10 @@ roulette_titre: Roulette
 raretes:
   commun:
     nom: Commun
-    chance: 60
+    chance: 50
   rare:
     nom: Rare
-    chance: 28
+    chance: 38
   epique:
     nom: Épique
     chance: 10

@@ -6,8 +6,8 @@ import { lienDirect } from "./contenu.mjs";
 
 /** Les quatre raretés, de la plus courante à la plus rare : elles décident des chances. */
 export const RARETES = [
-  { id: "commun", nom: "Commun", chance: 60 },
-  { id: "rare", nom: "Rare", chance: 28 },
+  { id: "commun", nom: "Commun", chance: 50 },
+  { id: "rare", nom: "Rare", chance: 38 },
   { id: "epique", nom: "Épique", chance: 10 },
   { id: "legendaire", nom: "Légendaire", chance: 2 },
 ];
