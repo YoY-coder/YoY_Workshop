@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Arbre de compétences des masterclass de production musicale",
+  "description": "YoY Workshop : arbre de compétences des masterclass de production musicale",
   "scripts": {
     "start": "node outils/serveur.mjs",
     "build": "node outils/construire.mjs",

@@ -1,4 +1,4 @@
-# Arbre de compétences
+# YoY Workshop
 
 Les techniques des masterclass de production musicale (sound design, mix, compo, workflow Ableton),
 présentées comme un arbre de compétences.

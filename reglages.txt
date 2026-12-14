@@ -2,7 +2,7 @@
 # Les lignes qui commencent par # sont des explications : elles sont ignorées.
 # Modifie seulement ce qui est après les deux-points.
 
-nom_du_site: Arbre de compétences
+nom_du_site: YoY Workshop
 sous_titre: Sound design, mix, compo et workflow sur Ableton : les techniques des masterclass, à explorer dans l'ordre qu'on veut.
 
 # --- Le lien « Il me manque un truc » ---
@@ -10,7 +10,7 @@ sous_titre: Sound design, mix, compo et workflow sur Ableton : les techniques de
 formulaire_lien:
 # Sinon, une adresse e-mail (le lien ouvrira la messagerie de la personne) :
 formulaire_email: ton-adresse@exemple.fr
-formulaire_sujet: Arbre de compétences : il me manque un truc
+formulaire_sujet: YoY Workshop : il me manque un truc
 texte_du_lien: Il me manque un truc
 
 # --- Le Shop (un fichier par pack dans le dossier shop/) ---
