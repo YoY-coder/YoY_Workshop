@@ -1,4 +1,5 @@
-# Lots « légendaire » de la roulette : le plus simple est de les modifier dans l'espace admin (onglet Roulette).
+# Lots « légendaire » de la roulette (le jackpot) : le plus simple est de les modifier dans l'espace admin (onglet Roulette).
+# famille (facultatif) : melodique (vert), voix (bleu clair), drums (jaune), basse (bleu foncé), fx (rose), vital (dégradé bleu-violet).
 lots:
   - nom: "Lite Ultimate YoY : la méga banque Vital (quasiment tout)"
     lien: https://www.dropbox.com/scl/fi/48rzbj5592vnb2x31eb79/Lite-ultimate-YoY.vitalbank?rlkey=4xgjp2591pacsdex7p00xd6yn&dl=0

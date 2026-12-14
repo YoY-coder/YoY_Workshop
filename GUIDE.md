@@ -211,11 +211,16 @@ Admin ▸ **Roulette** ▸ choisis la rareté (Commun, Rare, Épique, Légendair
 - **Nom** : ce que l'élève découvre en gagnant (« ID gem #12 : drone qui craque ») ;
 - **Lien** : le lien de partage Dropbox, collé tel quel (fichier ou dossier, comme pour les téléchargements).
 
-- **IDGems mélodiques** (en **vert**), **IDGems voix** (en **bleu clair**) et **IDGems drums et percs** (en **jaune**)
-  **IDGems basse** (en **bleu foncé**), **IDGems FX** (en **rose**) et **Presets Vital** (dégradé **bleu-violet**) :
-  six familles à part (15 % de chances chacune). Au-dessus : **Épique** (8 %, les banques Vital complètes)
-  et **Légendaire** (2 %, le jackpot : la méga banque), avec un « ★ Jackpot ! ★ ».
-- Les chances sont des **poids** : seules les familles qui ont des lots comptent, et le site les ramène sur 100. Quand un élève en gagne une, un grand « Bravo ! » à sa couleur s'affiche. Pour un fichier son (.wav, .mp3…), un bouton **▶ Écouter**
+- **Deux réglages par lot** :
+  - la **rareté** (Commun, Rare, Épique, Légendaire) : c'est le fichier où tu le ranges, elle décide des chances ;
+    en ce moment : Commun = un preset ou un sample seul, Rare = les IDGems, Épique = les banques et packs,
+    Légendaire = la méga banque (le jackpot, avec un « ★ Jackpot ! ★ ») ;
+  - la **famille** (facultative) : sa couleur et son symbole quand on le gagne. IDGem mélodique (vert),
+    IDGem voix (bleu clair), IDGem drums (jaune), IDGem basse (bleu foncé), IDGem FX (rose),
+    Preset Vital (dégradé bleu-violet). Dans l'admin : le menu « Famille » de chaque lot.
+- Pour un fichier son (.wav, .mp3…), un bouton **▶ Écouter** permet d'en écouter un aperçu, directement depuis
+  Dropbox, sans le télécharger.
+- Les chances sont des **poids** : seules les raretés qui ont des lots comptent, et le site les ramène sur 100.
   permet d'en écouter un aperçu, directement depuis Dropbox, sans le télécharger.
 - Les familles sans lot n'apparaissent pas dans la roulette : leurs chances sont réparties entre les autres.
 - **Ne change pas le lien d'un lot** une fois en ligne : c'est lui qui sert à reconnaître le lot dans les collections.

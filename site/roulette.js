@@ -34,9 +34,14 @@
       (lot.dossier ? ' <span class="telechargement-detail">(.zip)</span>' : "") + (lot.direct ? "" : " ↗") + "</a>";
   }
 
-  /** Familles spéciales : un symbole à elles, un « Bravo ! » quand on en gagne une */
-  var SPECIALES = { melodique: "♫", voix: "∿", drums: "◉", basse: "▼", fx: "✺", vital: "⬢", epique: "❖", legendaire: "★" };
-  function classeRarete(r) { return "rarete-" + r.id + (SPECIALES[r.id] ? " est-speciale" : ""); }
+  /** Raretés hautes : un symbole à elles. Familles (IDGem mélodique, voix…) : leur couleur et leur symbole sur le gain. */
+  var SYMBOLES_RARETE = { epique: "❖", legendaire: "★" };
+  function classeRarete(r) { return "rarete-" + r.id + (SYMBOLES_RARETE[r.id] ? " est-speciale" : ""); }
+  function familleDe(lot) {
+    var fs = (D.roulette && D.roulette.familles) || [];
+    for (var i = 0; i < fs.length; i++) if (fs[i].id === lot.famille) return fs[i];
+    return null;
+  }
 
   /** Bouton « Écouter » : aperçu du son, lu directement depuis Dropbox */
   function boutonEcoute(lot) {
@@ -76,7 +81,7 @@
 
   /** Une carte de la bande qui défile : on ne voit que la rareté (suspense) */
   function carte(rarete) {
-    return '<div class="carte-lot ' + classeRarete(rarete) + '"><span class="carte-symbole" aria-hidden="true">' + (SPECIALES[rarete.id] || "◆") + '</span><span class="carte-nom">' + echapper(rarete.nom) + "</span></div>";
+    return '<div class="carte-lot ' + classeRarete(rarete) + '"><span class="carte-symbole" aria-hidden="true">' + (SYMBOLES_RARETE[rarete.id] || "◆") + '</span><span class="carte-nom">' + echapper(rarete.nom) + "</span></div>";
   }
 
   function rareteAuHasard() {
@@ -97,9 +102,12 @@
   }
 
   function blocResultat(gain) {
-    return '<div class="resultat ' + classeRarete(gain.rarete) + '" role="status">' +
-      (SPECIALES[gain.rarete.id] ? '<span class="resultat-bravo">' + (gain.rarete.id === "legendaire" ? "★ Jackpot ! ★" : "✦ Bravo ! ✦") + "</span>" : "") +
-      '<span class="resultat-rarete">' + echapper(gain.rarete.nom) + "</span>" +
+    var f = familleDe(gain.lot), r = gain.rarete;
+    var fete = r.id === "legendaire" ? "★ Jackpot ! ★" : f || SYMBOLES_RARETE[r.id] ? "✦ Bravo ! ✦" : "";
+    return '<div class="resultat rarete-' + r.id + (f ? " famille-" + f.id : "") + (fete ? " est-speciale" : "") + '" role="status">' +
+      (fete ? '<span class="resultat-bravo">' + fete + "</span>" : "") +
+      (f ? '<span class="resultat-famille">' + f.symbole + " " + echapper(f.nom) + "</span>" : "") +
+      '<span class="resultat-rarete">' + echapper(r.nom) + "</span>" +
       '<strong class="resultat-nom">' + echapper(gain.lot.nom) + "</strong>" +
       '<span class="resultat-detail">Ajouté à ta collection</span>' +
       '<span class="resultat-boutons">' + boutonEcoute(gain.lot) + boutonLot(gain.lot) + "</span></div>";
@@ -159,7 +167,10 @@
       html += '<section class="collection-rarete rarete-' + r.id + '"><h3>' + echapper(r.nom) + ' <span class="collection-compte">' + miens.length + " / " + r.lots.length + "</span></h3>";
       if (miens.length) {
         html += "<ul>" + miens.map(function (l) {
-          return '<li><span class="collection-nom">' + echapper(l.nom) + '</span><span class="resultat-boutons">' + boutonEcoute(l) + boutonLot(l) + "</span></li>";
+          var f = familleDe(l);
+          return '<li' + (f ? ' class="famille-' + f.id + '"' : "") + '><span class="collection-lot">' +
+            (f ? '<span class="collection-famille">' + f.symbole + " " + echapper(f.nom) + "</span>" : "") +
+            '<span class="collection-nom">' + echapper(l.nom) + '</span></span><span class="resultat-boutons">' + boutonEcoute(l) + boutonLot(l) + "</span></li>";
         }).join("") + "</ul>";
       }
       if (r.lots.length > miens.length) html += '<p class="collection-mystere">' + (r.lots.length - miens.length) + " à découvrir</p>";

@@ -38,6 +38,12 @@ export function configAdmin({ depot, branches }) {
     summary: "{{fields.nom}}",
     fields: [
       { name: "nom", label: "Nom du lot (découvert en gagnant)", widget: "string" },
+      { name: "famille", label: "Famille (couleur)", widget: "select", required: false, hint: "Facultatif. Donne sa couleur et son symbole au lot quand on le gagne.",
+        options: [
+          { label: "IDGem mélodique (vert)", value: "melodique" }, { label: "IDGem voix (bleu clair)", value: "voix" },
+          { label: "IDGem drums (jaune)", value: "drums" }, { label: "IDGem basse (bleu foncé)", value: "basse" },
+          { label: "IDGem FX (rose)", value: "fx" }, { label: "Preset Vital (dégradé bleu-violet)", value: "vital" },
+        ] },
       { name: "lien", label: "Lien Dropbox", widget: "string", hint: "Collé tel quel. Ne le change plus une fois en ligne : il sert à reconnaître le lot dans les collections." },
     ] };
   const rarete = (id, label) => ({ name: id, label, widget: "object", fields: [
@@ -131,18 +137,12 @@ export function configAdmin({ depot, branches }) {
       },
       {
         name: "roulette", label: "Roulette", label_singular: "rareté",
-        description: "Les lots à gagner, une liste par rareté.",
+        description: "Les lots à gagner, une liste par rareté (la rareté décide des chances). Chaque lot peut avoir une famille, qui lui donne sa couleur.",
         files: [
-          { name: "commun", label: "Lots communs", file: "butin/commun.yml", fields: [lot] },
-          { name: "rare", label: "Lots rares", file: "butin/rare.yml", fields: [lot] },
-          { name: "melodique", label: "IDGems mélodiques (en vert)", file: "butin/melodique.yml", fields: [lot] },
-          { name: "voix", label: "IDGems voix (en bleu clair)", file: "butin/voix.yml", fields: [lot] },
-          { name: "drums", label: "IDGems drums et percs (en jaune)", file: "butin/drums.yml", fields: [lot] },
-          { name: "basse", label: "IDGems basse (en bleu foncé)", file: "butin/basse.yml", fields: [lot] },
-          { name: "fx", label: "IDGems FX (en rose)", file: "butin/fx.yml", fields: [lot] },
-          { name: "vital", label: "Presets Vital (dégradé bleu-violet)", file: "butin/vital.yml", fields: [lot] },
-          { name: "epique", label: "Lots épiques", file: "butin/epique.yml", fields: [lot] },
-          { name: "legendaire", label: "Lots légendaires", file: "butin/legendaire.yml", fields: [lot] },
+          { name: "commun", label: "Lots communs (un preset, un sample)", file: "butin/commun.yml", fields: [lot] },
+          { name: "rare", label: "Lots rares (les IDGems)", file: "butin/rare.yml", fields: [lot] },
+          { name: "epique", label: "Lots épiques (banques, packs)", file: "butin/epique.yml", fields: [lot] },
+          { name: "legendaire", label: "Lots légendaires (le jackpot)", file: "butin/legendaire.yml", fields: [lot] },
         ],
       },
       {
@@ -165,7 +165,7 @@ export function configAdmin({ depot, branches }) {
             { name: "shop_intro", label: "Phrase d'accueil du Shop", widget: "text", required: false },
             { name: "roulette_titre", label: "Nom de l'onglet Roulette", widget: "string", required: false },
             { name: "raretes", label: "Raretés de la roulette", hint: "Les chances sont des poids : seules les familles qui ont des lots comptent, et le site les ramène sur 100.", widget: "object", fields: [
-              rarete("commun", "Commun"), rarete("rare", "Rare"), rarete("melodique", "IDGem mélodique"), rarete("voix", "IDGem voix"), rarete("drums", "IDGem drums"), rarete("basse", "IDGem basse"), rarete("fx", "IDGem FX"), rarete("vital", "Preset Vital"), rarete("epique", "Épique"), rarete("legendaire", "Légendaire"),
+              rarete("commun", "Commun"), rarete("rare", "Rare"), rarete("epique", "Épique"), rarete("legendaire", "Légendaire"),
             ] },
             { name: "garantie_tous_les", label: "Filet de sécurité : un lot Rare ou mieux tous les N tirages", widget: "number", value_type: "int", min: 2 },
             { name: "titres_de_niveau", label: "Titres de niveau", label_singular: "titre", widget: "list", field: { name: "titre", label: "Titre", widget: "string" }, hint: "Dans l'ordre. Le dernier reste pour tous les niveaux suivants." },

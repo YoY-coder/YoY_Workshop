@@ -56,14 +56,15 @@
   /* --- Roulette : une couleur par rareté --- */
   --rarete-commun: #8e979f;
   --rarete-rare: #e9e1d3;
-  --rarete-melodique: #3dff8f; /* IDGem mélodique : vert vif */
-  --rarete-voix: #7fd8ff;      /* IDGem voix : bleu clair */
-  --rarete-drums: #ffe14d;     /* IDGem drums et percs : jaune */
-  --rarete-fx: #ff7ad1;        /* IDGem FX : rose bonbon (l'Épique garde son rose plus vif) */
-  --rarete-vital: #7a6bff;     /* Preset Vital : couleur moyenne du dégradé… */
-  --rarete-vital-debut: #4d7bff; /* …qui va du bleu… */
-  --rarete-vital-fin: #b25cff;   /* …au violet */
-  --rarete-basse: #3d64ff;     /* IDGem basse : bleu foncé (assez lumineux pour ressortir sur le noir) */
+  /* --- Roulette : une couleur par famille de lot --- */
+  --famille-melodique: #3dff8f; /* IDGem mélodique : vert vif */
+  --famille-voix: #7fd8ff;      /* IDGem voix : bleu clair */
+  --famille-drums: #ffe14d;     /* IDGem drums et percs : jaune */
+  --famille-fx: #ff7ad1;        /* IDGem FX : rose bonbon (l'Épique garde son rose plus vif) */
+  --famille-vital: #7a6bff;     /* Preset Vital : couleur moyenne du dégradé… */
+  --famille-vital-debut: #4d7bff; /* …qui va du bleu… */
+  --famille-vital-fin: #b25cff;   /* …au violet */
+  --famille-basse: #3d64ff;     /* IDGem basse : bleu foncé (assez lumineux pour ressortir sur le noir) */
   --rarete-epique: #ff4fb0;
   --rarete-legendaire: #ff5b1f;
   --barre-xp: #ff5b1f;        /* la barre d'XP */

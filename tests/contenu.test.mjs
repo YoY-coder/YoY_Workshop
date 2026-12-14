@@ -142,3 +142,17 @@ garantie_tous_les: 5
   assert.equal(r.nom, "Test");
   assert.equal(r.garantie, 5);
 });
+
+test("roulette : la famille d'un lot est lue, une famille inconnue est signalée", async () => {
+  const { construireButin } = await import("../outils/butin.mjs");
+  const b = construireButin({ rare: [
+    { nom: "Gem", lien: "https://www.dropbox.com/scl/fi/a/gem.wav?rlkey=x&dl=0", famille: "melodique" },
+    { nom: "Autre", lien: "https://www.dropbox.com/scl/fi/b/autre.wav?rlkey=x&dl=0", famille: "inconnue" },
+  ] }, {});
+  const rare = b.raretes.find((r) => r.id === "rare");
+  assert.equal(rare.lots[0].famille, "melodique");
+  assert.match(rare.lots[0].ecoute, /raw=1/);
+  assert.equal(rare.lots[1].famille, undefined);
+  assert.equal(b.avertissements.length, 1);
+  assert.equal(b.familles.length, 6);
+});

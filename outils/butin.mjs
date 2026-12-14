@@ -1,21 +1,25 @@
-// Lecture du butin de la roulette : un fichier texte par rareté dans butin/,
-// une ligne par lot : « Nom du lot | lien ».
+// Lecture du butin de la roulette : un fichier par rareté dans butin/ (commun, rare, epique, legendaire).
+// Chaque lot : un nom, un lien, et une famille facultative (IDGem mélodique, voix… : sa couleur).
 // Aucun accès au navigateur ni au réseau.
 
 import { lienDirect } from "./contenu.mjs";
 
-/** Les raretés, de la plus courante à la plus rare (« IDGem mélodique » en vert « IDGem voix » en bleu clair, « IDGem drums » en jaune, « IDGem basse » en bleu foncé, « IDGem FX » en rose, « Preset Vital » en dégradé bleu-violet : des familles à part). Le nom du fichier est fixe. */
+/** Les quatre raretés, de la plus courante à la plus rare : elles décident des chances. */
 export const RARETES = [
   { id: "commun", nom: "Commun", chance: 60 },
   { id: "rare", nom: "Rare", chance: 28 },
-  { id: "melodique", nom: "IDGem mélodique", chance: 11 },
-  { id: "voix", nom: "IDGem voix", chance: 11 },
-  { id: "drums", nom: "IDGem drums", chance: 10 },
-  { id: "basse", nom: "IDGem basse", chance: 10 },
-  { id: "fx", nom: "IDGem FX", chance: 10 },
-  { id: "vital", nom: "Preset Vital", chance: 10 },
   { id: "epique", nom: "Épique", chance: 10 },
   { id: "legendaire", nom: "Légendaire", chance: 2 },
+];
+
+/** Les familles : le type d'un lot (sa couleur et son symbole), indépendant de sa rareté. */
+export const FAMILLES = [
+  { id: "melodique", nom: "IDGem mélodique", symbole: "♫" },
+  { id: "voix", nom: "IDGem voix", symbole: "∿" },
+  { id: "drums", nom: "IDGem drums", symbole: "◉" },
+  { id: "basse", nom: "IDGem basse", symbole: "▼" },
+  { id: "fx", nom: "IDGem FX", symbole: "✺" },
+  { id: "vital", nom: "Preset Vital", symbole: "⬢" },
 ];
 
 /** Identifiant stable d'un lot, calculé à partir de son lien (le nom peut changer sans rien casser). */
@@ -68,7 +72,12 @@ export function construireButin(textes, reglages) {
   const raretes = RARETES.map((r) => {
     const reglage = reglages.raretes?.[r.id] || {};
     const lots = [];
-    String(textes[r.id] || "").replace(/\r\n?/g, "\n").split("\n").forEach((ligne, i) => {
+    // Forme admin : une liste d'objets { nom, lien, famille } ; ancienne forme : du texte, une ligne par lot
+    const source = textes[r.id];
+    const entrees = Array.isArray(source)
+      ? source.map((l) => ({ ligne: l && l.lien ? `${String(l.nom || "").replace(/\|/g, "/")} | ${l.lien}` : "", famille: l && l.famille }))
+      : String(source || "").replace(/\r\n?/g, "\n").split("\n").map((ligne) => ({ ligne, famille: null }));
+    entrees.forEach(({ ligne, famille }, i) => {
       const lot = lireLigneLot(ligne);
       if (!lot) return;
       if (vus.has(lot.id)) {
@@ -78,11 +87,17 @@ export function construireButin(textes, reglages) {
       vus.set(lot.id, `butin/${r.id}.txt ligne ${i + 1}`);
       if (lot.fichierLocal) fichiersLocaux.push({ source: `butin/${r.id}.txt ligne ${i + 1}`, fichier: lot.fichierLocal });
       delete lot.fichierLocal;
+      const f = famille ? String(famille).trim().toLowerCase() : "";
+      if (f) {
+        if (FAMILLES.some((x) => x.id === f)) lot.famille = f;
+        else avertissements.push(`butin/${r.id} lot ${i + 1} : famille « ${famille} » inconnue (${FAMILLES.map((x) => x.id).join(", ")})`);
+      }
       lots.push(lot);
     });
     const chance = Number.isFinite(reglage.chance) && reglage.chance >= 0 ? reglage.chance : r.chance;
     return { id: r.id, nom: reglage.nom || r.nom, chance, lots };
   });
   const garantie = Number.isInteger(reglages.garantie) && reglages.garantie > 1 ? reglages.garantie : 10;
-  return { raretes, garantie, avertissements, fichiersLocaux };
+  const familles = FAMILLES.map((f) => ({ id: f.id, nom: reglages.familles?.[f.id] || f.nom, symbole: f.symbole }));
+  return { raretes, familles, garantie, avertissements, fichiersLocaux };
 }

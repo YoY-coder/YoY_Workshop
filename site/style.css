@@ -259,16 +259,17 @@ a.raccourci:hover { background: var(--fond-carte-survol); }
 }
 
 /* --- Raretés --- */
-.rarete-commun { --couleur-rarete: var(--rarete-commun); }
-.rarete-rare { --couleur-rarete: var(--rarete-rare); }
-.rarete-melodique { --couleur-rarete: var(--rarete-melodique); }
-.rarete-voix { --couleur-rarete: var(--rarete-voix); }
-.rarete-drums { --couleur-rarete: var(--rarete-drums); }
-.rarete-basse { --couleur-rarete: var(--rarete-basse); }
-.rarete-fx { --couleur-rarete: var(--rarete-fx); }
-.rarete-vital { --couleur-rarete: var(--rarete-vital); --degrade-rarete: linear-gradient(120deg, var(--rarete-vital-debut), var(--rarete-vital-fin)); }
-.rarete-epique { --couleur-rarete: var(--rarete-epique); }
-.rarete-legendaire { --couleur-rarete: var(--rarete-legendaire); }
+.rarete-commun { --couleur-rarete: var(--rarete-commun); --couleur-niveau: var(--rarete-commun); }
+.rarete-rare { --couleur-rarete: var(--rarete-rare); --couleur-niveau: var(--rarete-rare); }
+.rarete-epique { --couleur-rarete: var(--rarete-epique); --couleur-niveau: var(--rarete-epique); }
+.rarete-legendaire { --couleur-rarete: var(--rarete-legendaire); --couleur-niveau: var(--rarete-legendaire); }
+/* Les familles passent après les raretés : sur un gain, la couleur de la famille l'emporte */
+.famille-melodique { --couleur-rarete: var(--famille-melodique); }
+.famille-voix { --couleur-rarete: var(--famille-voix); }
+.famille-drums { --couleur-rarete: var(--famille-drums); }
+.famille-basse { --couleur-rarete: var(--famille-basse); }
+.famille-fx { --couleur-rarete: var(--famille-fx); }
+.famille-vital { --couleur-rarete: var(--famille-vital); --degrade-rarete: linear-gradient(120deg, var(--famille-vital-debut), var(--famille-vital-fin)); }
 
 /* --- Roulette --- */
 .roulette { max-width: 900px; margin: 0 auto; padding: 24px clamp(12px, 3vw, 32px) 40px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
@@ -471,7 +472,7 @@ h1, h2, h3 { font-weight: 500; letter-spacing: .01em; }
   -webkit-mask-image: radial-gradient(circle, #000 10%, transparent 60%); mask-image: radial-gradient(circle, #000 10%, transparent 60%);
   animation: tourne 30s linear infinite;
 }
-.rarete-voix.resultat.est-speciale::before { animation-direction: reverse; }
+.famille-voix.resultat.est-speciale::before { animation-direction: reverse; }
 .resultat-bravo { font-family: var(--police-titres); font-size: 1.5rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase;
   color: var(--couleur-rarete); text-shadow: 0 0 18px color-mix(in srgb, var(--couleur-rarete) 70%, transparent); animation: bravo .9s cubic-bezier(.2, 1.6, .4, 1) both; }
 @keyframes bravo { from { opacity: 0; transform: scale(.4) rotate(-6deg); letter-spacing: .6em; } to { opacity: 1; transform: none; } }
@@ -482,17 +483,25 @@ h1, h2, h3 { font-weight: 500; letter-spacing: .01em; }
 .ecoute:hover { border-color: var(--couleur-rarete, var(--accent)); color: var(--couleur-rarete, var(--accent)); box-shadow: 0 0 12px color-mix(in srgb, var(--couleur-rarete, var(--accent)) 35%, transparent); }
 
 /* Preset Vital : la couleur devient un dégradé bleu-violet (textes, cadres) */
-.rarete-vital .carte-symbole, .rarete-vital .carte-nom, .rarete-vital .resultat-bravo, .rarete-vital .resultat-rarete,
-.rarete-vital.collection-rarete h3, .chances .rarete-vital {
+.famille-vital .carte-symbole, .famille-vital .carte-nom, .famille-vital .resultat-bravo, .famille-vital .resultat-famille,
+.collection-famille.famille-vital {
   background: var(--degrade-rarete); -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.rarete-vital .resultat-bravo { text-shadow: none; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--rarete-vital-fin) 60%, transparent)); }
-.carte-lot.rarete-vital, .resultat.rarete-vital { border-color: transparent;
+.famille-vital .resultat-bravo { text-shadow: none; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--famille-vital-fin) 60%, transparent)); }
+.carte-lot.famille-vital, .resultat.famille-vital { border-color: transparent;
   background: linear-gradient(var(--fond), var(--fond)) padding-box, var(--degrade-rarete) border-box; }
-.collection-rarete.rarete-vital { border-left: 0; padding-left: 16px; background: var(--degrade-rarete) left / 4px 100% no-repeat; }
+
 
 /* Légendaire : le jackpot, plus gros, qui pulse */
 .rarete-legendaire .resultat-bravo { font-size: 2rem; animation: bravo .9s cubic-bezier(.2, 1.6, .4, 1) both, pulse-legende 1.6s ease-in-out .9s infinite; }
 .resultat.rarete-legendaire { border-width: 2px; }
 @keyframes pulse-legende { 50% { text-shadow: 0 0 34px var(--rarete-legendaire), 0 0 6px var(--rarete-legendaire); } }
 @media (prefers-reduced-motion: reduce) { .rarete-legendaire .resultat-bravo { animation: none; } }
+
+/* Collection : chaque lot porte le badge de sa famille */
+.collection-famille { display: inline-block; font-family: var(--police-titres); font-size: .58rem; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--couleur-rarete); border: 1px solid color-mix(in srgb, var(--couleur-rarete) 50%, transparent); padding: 1px 6px; margin-right: 8px; vertical-align: middle; white-space: nowrap; }
+.collection-famille.famille-vital { border-color: color-mix(in srgb, var(--famille-vital) 50%, transparent); }
+.collection-lot { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
+.resultat-famille { font-family: var(--police-titres); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--couleur-rarete); }
+.resultat .resultat-rarete { color: var(--couleur-niveau, var(--couleur-rarete)); border: 1px solid currentColor; padding: 2px 8px; }

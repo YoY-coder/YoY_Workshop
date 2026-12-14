@@ -1,4 +1,5 @@
-# Lots « épique » de la roulette : le plus simple est de les modifier dans l'espace admin (onglet Roulette).
+# Lots « épique » de la roulette (banques, packs) : le plus simple est de les modifier dans l'espace admin (onglet Roulette).
+# famille (facultatif) : melodique (vert), voix (bleu clair), drums (jaune), basse (bleu foncé), fx (rose), vital (dégradé bleu-violet).
 lots:
   - nom: "Banque Cyberpunk Vital (pack complet by YoY)"
     lien: https://www.dropbox.com/scl/fi/qnxes6qf91pmgucprdfex/Cyberpunk_Vital_Pack_by_YoY.vitalbank?rlkey=g8k6mtr3r9tp6zxe39b5hby7z&dl=0

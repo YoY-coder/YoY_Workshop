@@ -66,7 +66,7 @@ export function construire({ silencieux = false } = {}) {
       } catch (e) {
         arbre.avertissements.push(`butin/${r.id}.yml : fichier illisible (${e.message.split("\n")[0]})`);
       }
-      textesButin[r.id] = lots.filter((l) => l && l.lien).map((l) => `${String(l.nom || "").replace(/\|/g, "/")} | ${l.lien}`).join("\n");
+      textesButin[r.id] = Array.isArray(lots) ? lots : [];
     } else {
       textesButin[r.id] = existsSync(txt) ? readFileSync(txt, "utf8") : "";
     }
@@ -109,7 +109,7 @@ export function construire({ silencieux = false } = {}) {
       toolboxGumroad: reglages.toolboxGumroad, toolboxGumroadTexte: reglages.toolboxGumroadTexte,
       rouletteTitre: reglages.rouletteTitre, titresDeNiveau: reglages.titresDeNiveau,
     },
-    roulette: { raretes: butin.raretes, garantie: butin.garantie },
+    roulette: { raretes: butin.raretes, familles: butin.familles, garantie: butin.garantie },
     packs: shop.packs,
     outils: toolbox.packs,
     pages,
