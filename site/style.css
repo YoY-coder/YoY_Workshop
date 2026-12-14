@@ -266,6 +266,7 @@ a.raccourci:hover { background: var(--fond-carte-survol); }
 .rarete-drums { --couleur-rarete: var(--rarete-drums); }
 .rarete-basse { --couleur-rarete: var(--rarete-basse); }
 .rarete-fx { --couleur-rarete: var(--rarete-fx); }
+.rarete-vital { --couleur-rarete: var(--rarete-vital); --degrade-rarete: linear-gradient(120deg, var(--rarete-vital-debut), var(--rarete-vital-fin)); }
 .rarete-epique { --couleur-rarete: var(--rarete-epique); }
 .rarete-legendaire { --couleur-rarete: var(--rarete-legendaire); }
 
@@ -479,3 +480,13 @@ h1, h2, h3 { font-weight: 500; letter-spacing: .01em; }
 }
 .carte-nom { text-align: center; padding: 0 4px; line-height: 1.3; }
 .ecoute:hover { border-color: var(--couleur-rarete, var(--accent)); color: var(--couleur-rarete, var(--accent)); box-shadow: 0 0 12px color-mix(in srgb, var(--couleur-rarete, var(--accent)) 35%, transparent); }
+
+/* Preset Vital : la couleur devient un dégradé bleu-violet (textes, cadres) */
+.rarete-vital .carte-symbole, .rarete-vital .carte-nom, .rarete-vital .resultat-bravo, .rarete-vital .resultat-rarete,
+.rarete-vital.collection-rarete h3, .chances .rarete-vital {
+  background: var(--degrade-rarete); -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.rarete-vital .resultat-bravo { text-shadow: none; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--rarete-vital-fin) 60%, transparent)); }
+.carte-lot.rarete-vital, .resultat.rarete-vital { border-color: transparent;
+  background: linear-gradient(var(--fond), var(--fond)) padding-box, var(--degrade-rarete) border-box; }
+.collection-rarete.rarete-vital { border-left: 0; padding-left: 16px; background: var(--degrade-rarete) left / 4px 100% no-repeat; }

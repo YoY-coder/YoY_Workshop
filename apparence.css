@@ -60,6 +60,9 @@
   --rarete-voix: #7fd8ff;      /* IDGem voix : bleu clair */
   --rarete-drums: #ffe14d;     /* IDGem drums et percs : jaune */
   --rarete-fx: #ff7ad1;        /* IDGem FX : rose bonbon (l'Épique garde son rose plus vif) */
+  --rarete-vital: #7a6bff;     /* Preset Vital : couleur moyenne du dégradé… */
+  --rarete-vital-debut: #4d7bff; /* …qui va du bleu… */
+  --rarete-vital-fin: #b25cff;   /* …au violet */
   --rarete-basse: #3d64ff;     /* IDGem basse : bleu foncé (assez lumineux pour ressortir sur le noir) */
   --rarete-epique: #ff4fb0;
   --rarete-legendaire: #ff5b1f;
