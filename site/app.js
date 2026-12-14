@@ -343,6 +343,13 @@
     document.title = D.site.toolboxTitre + " · " + D.site.nom;
   }
 
+  var pages = D.pages || [];
+  function pageLibre(p) {
+    main.innerHTML = '<article class="page-libre"><h1 class="titre-section">' + echapper(p.titre) + "</h1>" +
+      '<div class="texte">' + (p.html || '<p class="accroche">Page vide pour l’instant.</p>') + "</div></article>";
+    document.title = p.titre + " · " + D.site.nom;
+  }
+
   function outilsDuNoeud(id) {
     return outils.filter(function (o) { return o.noeuds.indexOf(id) !== -1; });
   }
@@ -365,12 +372,15 @@
     var estShop = /^#\/shop\/?$/.test(location.hash);
     var estToolbox = /^#\/toolbox\/?$/.test(location.hash);
     var estRoulette = /^#\/roulette\/?$/.test(location.hash) && R.existe();
-    var cle = id ? "n:" + id : estShop ? "shop" : estToolbox ? "toolbox" : estRoulette ? "roulette" : "accueil";
+    var mp = location.hash.match(/^#\/p\/(.+)$/);
+    var page = mp ? pages.filter(function (p) { return p.id === decodeURIComponent(mp[1]); })[0] : null;
+    var cle = page ? "p:" + page.id : id ? "n:" + id : estShop ? "shop" : estToolbox ? "toolbox" : estRoulette ? "roulette" : "accueil";
     var memePage = cle === pageAffichee;
     var defilement = window.scrollY;
     var zone = document.getElementById("zone-arbre");
     var defilementArbre = zone ? zone.scrollLeft : 0;
-    if (id) pageFiche(id);
+    if (page) pageLibre(page);
+    else if (id) pageFiche(id);
     else if (estShop) pageShop();
     else if (estToolbox) pageToolbox();
     else if (estRoulette) R.afficher(main);
@@ -378,7 +388,10 @@
     document.getElementById("onglet-shop").classList.toggle("est-actif", estShop);
     document.getElementById("onglet-roulette").classList.toggle("est-actif", estRoulette);
     document.getElementById("onglet-toolbox").classList.toggle("est-actif", estToolbox);
-    document.getElementById("onglet-arbre").classList.toggle("est-actif", !estShop && !estRoulette && !estToolbox);
+    document.getElementById("onglet-arbre").classList.toggle("est-actif", !page && !estShop && !estRoulette && !estToolbox);
+    document.querySelectorAll("[data-onglet-page]").forEach(function (a) {
+      a.classList.toggle("est-actif", !!page && a.getAttribute("data-onglet-page") === page.id);
+    });
     compteur();
     if (memePage) {
       window.scrollTo(0, defilement);
@@ -420,6 +433,16 @@
     ongletRoulette.hidden = false;
     document.getElementById("onglet-arbre").hidden = false;
   }
+
+  var nav = document.querySelector(".entete-onglets");
+  pages.forEach(function (p) {
+    var a = document.createElement("a");
+    a.href = "#/p/" + encodeURIComponent(p.id);
+    a.textContent = p.titre;
+    a.setAttribute("data-onglet-page", p.id);
+    nav.appendChild(a);
+    document.getElementById("onglet-arbre").hidden = false;
+  });
 
   var demande = document.getElementById("lien-demande");
   if (D.site.demande) {

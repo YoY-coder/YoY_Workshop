@@ -1,11 +1,13 @@
 // Fabrique le site final dans le dossier dist/ à partir de :
-//   reglages.txt, apparence.css, noeuds/*.md, fichiers/*, site/*
+//   reglages.yml, apparence.css, noeuds/, pages/, shop/, toolbox/, butin/, fichiers/, site/
 // Lancer avec : npm run build
 
 import { readFileSync, readdirSync, existsSync, rmSync, mkdirSync, cpSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { construireArbre, lireReglages } from "./contenu.mjs";
+import YAML from "yaml";
+import { construireArbre, lireReglages, lirePage } from "./contenu.mjs";
+import { ecrireAdmin } from "./admin.mjs";
 import { construireShop } from "./shop.mjs";
 import { construireButin, RARETES } from "./butin.mjs";
 
@@ -13,7 +15,8 @@ const racine = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(racine, "dist");
 
 export function construire({ silencieux = false } = {}) {
-  const reglages = lireReglages(readFileSync(join(racine, "reglages.txt"), "utf8"));
+  const fichierReglages = ["reglages.yml", "reglages.txt"].map((f) => join(racine, f)).find(existsSync);
+  const reglages = lireReglages(fichierReglages ? readFileSync(fichierReglages, "utf8") : "");
 
   const dossierNoeuds = join(racine, "noeuds");
   const fichiers = readdirSync(dossierNoeuds)
@@ -42,13 +45,31 @@ export function construire({ silencieux = false } = {}) {
     return r;
   };
   const shop = lireDossier("shop");
+  const dossierPages = join(racine, "pages");
+  const pages = existsSync(dossierPages)
+    ? readdirSync(dossierPages)
+      .filter((f) => f.toLowerCase().endsWith(".md") && !f.startsWith("_"))
+      .map((f) => lirePage(f.replace(/\.md$/i, ""), readFileSync(join(dossierPages, f), "utf8")))
+      .sort((a, b) => a.ordre - b.ordre || a.titre.localeCompare(b.titre, "fr"))
+    : [];
   const toolbox = lireDossier("toolbox");
 
   // La roulette : un fichier par rareté dans butin/ (dossier facultatif)
   const textesButin = {};
   for (const r of RARETES) {
-    const f = join(racine, "butin", `${r.id}.txt`);
-    textesButin[r.id] = existsSync(f) ? readFileSync(f, "utf8") : "";
+    // Forme admin : butin/<rareté>.yml (lots: [{ nom, lien }]) ; ancienne forme : .txt, une ligne par lot
+    const yml = join(racine, "butin", `${r.id}.yml`), txt = join(racine, "butin", `${r.id}.txt`);
+    if (existsSync(yml)) {
+      let lots = [];
+      try {
+        lots = (YAML.parse(readFileSync(yml, "utf8")) || {}).lots || [];
+      } catch (e) {
+        arbre.avertissements.push(`butin/${r.id}.yml : fichier illisible (${e.message.split("\n")[0]})`);
+      }
+      textesButin[r.id] = lots.filter((l) => l && l.lien).map((l) => `${String(l.nom || "").replace(/\|/g, "/")} | ${l.lien}`).join("\n");
+    } else {
+      textesButin[r.id] = existsSync(txt) ? readFileSync(txt, "utf8") : "";
+    }
   }
   const butin = construireButin(textesButin, reglages);
   arbre.avertissements.push(...butin.avertissements);
@@ -85,6 +106,7 @@ export function construire({ silencieux = false } = {}) {
     roulette: { raretes: butin.raretes, garantie: butin.garantie },
     packs: shop.packs,
     outils: toolbox.packs,
+    pages,
     branches: arbre.branches,
     noeuds: arbre.noeuds,
   };
@@ -93,11 +115,12 @@ export function construire({ silencieux = false } = {}) {
   const echapper = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const index = readFileSync(join(dist, "index.html"), "utf8").replace(/__NOM_DU_SITE__/g, echapper(reglages.nom));
   writeFileSync(join(dist, "index.html"), index);
+  ecrireAdmin(dist, { branches: arbre.branches.map((b) => b.nom) });
 
   if (!silencieux) {
     const nb = Object.keys(arbre.noeuds).length;
-    console.log(`✔ Site fabriqué : ${nb} nœuds dans ${arbre.branches.length} branches, ${shop.packs.length} pack(s) dans le Shop, ${toolbox.packs.length} outil(s) dans la Toolbox, ${nbLots} lot(s) dans la roulette.`);
-    if (!reglages.demande) console.log("⚠ reglages.txt : ni formulaire_lien ni formulaire_email, le lien « Il me manque un truc » est masqué.");
+    console.log(`✔ Site fabriqué : ${nb} nœuds dans ${arbre.branches.length} branches, ${shop.packs.length} pack(s) dans le Shop, ${toolbox.packs.length} outil(s) dans la Toolbox, ${pages.length} page(s), ${nbLots} lot(s) dans la roulette.`);
+    if (!reglages.demande) console.log("⚠ réglages : ni formulaire_lien ni formulaire_email, le lien « Il me manque un truc » est masqué.");
     for (const a of arbre.avertissements) console.log(`⚠ ${a}`);
   }
   return arbre;

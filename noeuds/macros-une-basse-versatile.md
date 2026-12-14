@@ -1,18 +1,11 @@
 ---
-titre: Macros : une basse versatile
+titre: "Macros : une basse versatile"
 branche: Kick et basse
 prerequis:
   - rolling-bass-trance
 liens:
 video:
 telechargements:
+tip:
+exercice:
 ---
-
-## Tip
-
-
-## Exercice
-
-
-## Texte libre
-

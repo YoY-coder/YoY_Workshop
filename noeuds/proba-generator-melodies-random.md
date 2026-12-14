@@ -1,17 +1,10 @@
 ---
-titre: Proba Generator : mélodies random
+titre: "Proba Generator : mélodies random"
 branche: Racks et aléatoire
 prerequis:
 liens:
 video:
 telechargements:
+tip:
+exercice:
 ---
-
-## Tip
-
-
-## Exercice
-
-
-## Texte libre
-

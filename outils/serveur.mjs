@@ -28,14 +28,15 @@ function refaire() {
 refaire();
 
 let minuterie;
-for (const d of ["shop", "toolbox", "butin"]) mkdirSync(join(racine, d), { recursive: true });
-for (const d of ["noeuds", "shop", "toolbox", "butin", "fichiers", "site"]) {
+for (const d of ["shop", "toolbox", "butin", "pages"]) mkdirSync(join(racine, d), { recursive: true });
+for (const d of ["noeuds", "pages", "shop", "toolbox", "butin", "fichiers", "site"]) {
   watch(join(racine, d), { recursive: true }, () => {
     clearTimeout(minuterie);
     minuterie = setTimeout(refaire, 200);
   });
 }
-for (const f of ["reglages.txt", "apparence.css"]) {
+for (const f of ["reglages.yml", "apparence.css"]) {
+  if (!existsSync(join(racine, f))) continue;
   watch(join(racine, f), () => {
     clearTimeout(minuterie);
     minuterie = setTimeout(refaire, 200);

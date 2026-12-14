@@ -1,121 +1,102 @@
 # Guide : faire vivre YoY Workshop
 
-Tout se fait **dans ton navigateur, sur GitHub**. Pas besoin d'installer quoi que ce soit.
-À chaque fois que tu enregistres une modification sur GitHub, le site en ligne se met à jour tout seul
-en **une à deux minutes**.
+Deux façons de modifier le site, sans rien installer :
+
+- **L'espace admin** (le plus simple) : des formulaires en français, à l'adresse
+  **https://yoy-coder.github.io/YoY_Workshop/admin/**. C'est ce qu'on utilise dans tout ce guide.
+- **Les fichiers sur GitHub**, à la main (voir la fin de chaque partie et la partie 13).
+
+Dans les deux cas, chaque modification enregistrée met le site en ligne à jour tout seul en **une à deux minutes**.
 
 ---
 
-## Le plan du projet (ce que tu touches)
+## 1. L'espace admin
 
-| Dossier ou fichier | À quoi il sert |
+### Se connecter (une seule fois par appareil)
+
+L'admin a besoin d'une **clé** que GitHub te donne : c'est elle qui prouve que c'est toi.
+Personne d'autre ne peut rien modifier, même en connaissant l'adresse de l'admin.
+
+1. Va sur **https://github.com/settings/personal-access-tokens/new** (connecté à ton compte GitHub).
+2. **Token name** : écris `Admin YoY Workshop`.
+3. **Expiration** : choisis une durée (par exemple 1 an). À la fin, il suffira d'en refaire une.
+4. **Repository access** : coche **Only select repositories**, puis choisis **YoY_Workshop**.
+5. **Permissions** ▸ **Repository permissions** ▸ ligne **Contents** : choisis **Read and write**.
+   (Ne touche à rien d'autre.)
+6. Tout en bas : **Generate token**, puis confirme. Une clé qui commence par `github_pat_` s'affiche :
+   clique sur l'icône pour la **copier**. GitHub ne la remontrera plus jamais.
+7. Ouvre **https://yoy-coder.github.io/YoY_Workshop/admin/**, clique sur
+   **Se connecter avec un jeton d'accès** (« Sign In Using Access Token »), colle la clé, valide.
+
+Ton navigateur s'en souvient : les fois suivantes, tu arrives directement dans l'admin.
+
+- **Ne donne jamais cette clé** et ne la colle nulle part ailleurs (ni dans un fichier, ni dans un message).
+- **Sur ton téléphone** : dans l'admin sur l'ordi, ouvre le menu de ton compte (en haut à droite) ▸
+  **Se connecter sur mobile** : un QR code s'affiche, scanne-le avec le téléphone.
+- **Clé perdue ou volée** : sur https://github.com/settings/personal-access-tokens, clique sur la clé ▸ **Delete**,
+  puis refais-en une.
+
+### Ce qu'il y a dans l'admin
+
+| Onglet de l'admin | Ce que tu y fais |
 |---|---|
-| `noeuds/` | **Un fichier par technique.** C'est là que tu passes 95 % de ton temps. |
-| `noeuds/_modele.md` | Le modèle à copier pour créer un nœud (il n'apparaît pas sur le site). |
-| `toolbox/` | **Un fichier par outil** pour l'onglet Toolbox. |
-| `toolbox/_modele.md` | Le modèle à copier pour ajouter un outil. |
-| `shop/` | **Un fichier par pack** de samples pour l'onglet Shop. |
-| `shop/_modele.md` | Le modèle à copier pour ajouter un pack. |
-| `butin/` | **Les lots de la roulette** : un fichier texte par rareté. |
-| `fichiers/` | Les fichiers à télécharger (presets, racks, samples, PDF) et les pochettes des packs. |
-| `reglages.txt` | Nom du site, phrase d'accueil, lien « Il me manque un truc », ordre des branches. |
-| `apparence.css` | Toutes les couleurs et les polices. |
-| `GUIDE.md` | Ce guide. |
+| **Techniques** | Créer, modifier, supprimer les fiches. Les flèches et pointillés de la constellation se règlent ici. |
+| **Pages (onglets)** | Tes pages libres : chaque page devient un onglet du menu (« À propos », « Planning »…). |
+| **Toolbox** | Les outils gratuits. |
+| **Shop** | Les packs de samples. |
+| **Roulette** | Les lots à gagner, par rareté. |
+| **Réglages** | Nom du site, phrases d'accueil, lien « Il me manque un truc », chances de la roulette, titres de niveau, ordre des thèmes. |
+| **Médias** (icône image) | Les fichiers envoyés dans `fichiers/` (images, presets…). |
 
-Le reste (`site/`, `outils/`, `tests/`, `.github/`) c'est le moteur : tu n'as pas besoin d'y toucher.
+Le geste de base : ouvre un onglet, clique sur un élément (ou **Nouveau**), remplis, puis **Enregistrer**.
+Le site en ligne est à jour 1 à 2 minutes plus tard : recharge-le pour voir.
 
----
-
-## 1. Modifier un fichier sur GitHub (le geste de base)
-
-1. Va sur la page de ton projet sur GitHub.
-2. Clique sur le dossier, puis sur le fichier à modifier.
-3. Clique sur l'icône **crayon** ✏️ en haut à droite du fichier (« Edit this file »).
-4. Fais ta modification.
-5. Clique sur le bouton vert **Commit changes...** en haut à droite, puis encore **Commit changes** dans la fenêtre.
-   (Tu peux écrire une petite phrase pour te souvenir de ce que tu as changé, ce n'est pas obligatoire.)
-
-C'est tout : 1 à 2 minutes plus tard, c'est en ligne. Recharge le site pour voir.
+L'admin ne fait pas de mise en page libre (glisser des blocs, comme Wix) : la mise en forme se fait dans le texte
+(`**gras**`, `*italique*`, `## Sous-titre`, listes…), et l'apparence générale dans `apparence.css` (partie 11).
 
 ---
 
-## 2. Ajouter un nœud
+## 2. Ajouter ou modifier une technique
 
-1. Ouvre le dossier `noeuds/`, puis le fichier `_modele.md`.
-2. Clique sur l'icône **Copy raw file** (deux petits carrés, en haut à droite du fichier) : tout le texte est copié.
-3. Reviens dans le dossier `noeuds/`, clique sur **Add file** ▸ **Create new file**.
-4. En haut, dans la case du nom, tape le nom du fichier, par exemple : `sidechain-ghost-kick.md`
-   - en minuscules, **sans espace ni accent**, des tirets à la place des espaces ;
-   - il doit finir par `.md` ;
-   - ce nom sert d'identifiant : évite de le changer ensuite (les liens des autres nœuds pointent dessus).
-5. Colle le texte du modèle (Ctrl + V, ou Cmd + V sur Mac) et remplis-le :
+Admin ▸ **Techniques** ▸ **Nouveau** (ou clique sur une technique existante).
 
-```
----
-titre: Sidechain : le ghost kick
-branche: Kick et basse
-prerequis:
-  - patterns-kick-et-basse
-video:
-telechargements:
----
+- **Titre** : le nom affiché. Les deux-points, accents et apostrophes sont autorisés.
+- **Thème (nuage)** : choisis dans la liste. Pour un **nouveau thème**, ajoute-le d'abord dans
+  **Réglages** ▸ **Ordre des thèmes**, enregistre, attends 1 à 2 minutes et recharge l'admin.
+- **À voir avant** et **Voir aussi** : voir la partie 3.
+- **Vidéo**, **Téléchargements** : parties 4 et 5.
+- **Tip**, **Exercice**, **Texte libre** : laisse vide ce qui n'existe pas encore. Une partie vide n'est pas affichée.
+  Une technique entièrement vide est marquée **« bientôt »** sur le site.
+- Les lignes entre `<!--` et `-->` ne s'affichent jamais (pour tes notes).
 
-## Tip
+Le nom du fichier se fabrique tout seul à partir du titre, à la création. Il sert d'identifiant :
+changer le titre ensuite ne pose aucun problème, le fichier garde son nom.
 
-Le tip, en quelques lignes.
+**Supprimer une technique** : ouvre-la ▸ menu **⋮** ou bouton **Supprimer**. Rien ne casse : les liens vers elle
+sont simplement ignorés.
 
-## Exercice
+<details>
+<summary>À la main sur GitHub</summary>
 
-L'exercice.
-
-## Texte libre
-
-Ce que tu veux.
-```
-
-6. **Commit changes**. Le nœud apparaît dans la constellation, dans le nuage de sa branche.
-
-Les règles d'écriture :
-
-- **titre** : le nom affiché. Les deux-points, accents et apostrophes sont autorisés.
-- **branche** : recopie exactement le nom d'une branche (liste dans `reglages.txt`).
-  Si tu tapes un nom nouveau, ça crée une nouvelle branche, affichée en dernier.
-- **Les sections** `## Tip`, `## Exercice`, `## Texte libre` : laisse-les même vides.
-  Une section vide n'est pas affichée. Un nœud entièrement vide est marqué **« bientôt »** sur le site.
-- Les lignes entre `<!--` et `-->` ne s'affichent jamais (tu peux t'en servir pour tes notes).
-- Mise en forme possible dans le texte : `**gras**`, `*italique*`, listes avec `- `,
-  lien avec `[texte du lien](https://...)`.
-
-**Supprimer un nœud** : ouvre le fichier, clique sur les **trois points** `...` en haut à droite ▸ **Delete file** ▸ **Commit changes**.
-Pense à l'enlever des prérequis des autres nœuds (sinon il est juste ignoré, rien ne casse).
+Copie `modeles/technique.md` dans `noeuds/` sous un nom sans espace ni accent (`sidechain-ghost-kick.md`).
+L'en-tête entre les deux lignes `---` contient `titre:`, `branche:`, `prerequis:`, `liens:`, `video:`,
+`telechargements:`, `tip:` et `exercice:`. Le tip et l'exercice peuvent aussi s'écrire en dessous,
+dans des parties `## Tip` et `## Exercice`. Le texte libre va sous l'en-tête.
+</details>
 
 ---
 
-## 3. Relier deux nœuds : flèches et « voir aussi »
+## 3. Relier deux techniques : flèches et « voir aussi »
 
 Sur la page d'accueil, la vue **Constellation** montre les techniques en nuages : un nuage par branche (thème).
 Rien n'impose d'ordre. On relie deux techniques seulement quand c'est utile, de deux façons.
 
 **La flèche : « conseillé de voir avant »**. À n'utiliser que si c'est vraiment nécessaire.
-Elle se règle dans le fichier de la technique qui vient **après**, dans `prerequis` :
-
-```
-prerequis:
-  - resampling
-```
+Elle se règle dans la technique qui vient **après**, champ **À voir avant** : tape le début d'un titre et choisis.
 
 **Les pointillés : « voir aussi »**. Deux techniques proches, sans ordre, même dans deux thèmes différents.
-Elle se règle dans `liens`, dans **un seul** des deux fichiers (le lien marche dans les deux sens) :
+Champ **Voir aussi**, dans **une seule** des deux techniques (le lien marche dans les deux sens).
 
-```
-liens:
-  - eq-random-natif
-  - proba-generator-melodies-random
-```
-
-- Un élément par ligne, avec deux espaces, un tiret et un espace devant.
-- On écrit le **nom du fichier sans `.md`** (le plus sûr) ou le **titre exact** du nœud.
-- Rien à relier : laisse juste `prerequis:` ou `liens:` avec rien derrière.
 - J'ai mis trois liens « voir aussi » d'exemple (Randomiser un patch Vital ↔ EQ random natif ↔ Proba Generator,
   et Resampling ↔ Monter son sample pack) : garde-les ou enlève-les.
 
@@ -130,53 +111,28 @@ boutons + − ⤢ (tout voir) ⛶ (plein écran) en haut à droite, et « Aller 
 ## 4. Ajouter une vidéo YouTube
 
 1. Sur YouTube, sous ta vidéo, clique sur **Partager** ▸ **Copier**.
-2. Dans le fichier du nœud, colle le lien après `video:` :
-
-```
-video: https://youtu.be/AbCdEfGhIjK
-```
-
-3. **Commit changes**.
+2. Dans l'admin, colle le lien dans le champ **Vidéo YouTube** de la technique, puis **Enregistrer**.
 
 - Ta vidéo peut être **« non répertoriée »** sur YouTube : elle s'affiche quand même sur le site,
   mais n'apparaît pas dans les recherches YouTube.
 - Pour démarrer à un moment précis, coche « Commencer à » dans la fenêtre Partager de YouTube : le lien garde ce moment.
-- Pas encore de vidéo : laisse `video:` vide, la fiche affiche « Vidéo bientôt ».
+- Pas encore de vidéo : laisse le champ vide, la fiche affiche « Vidéo bientôt ».
+- Dans un **texte** (texte libre, page libre), un lien YouTube **seul sur sa ligne** devient une vidéo.
 
 ---
 
 ## 5. Ajouter un fichier à télécharger
 
-**Cas 1 : un petit fichier (preset, rack, PDF… moins de 25 Mo)**
+Dans la technique, champ **Téléchargements** ▸ **Ajouter** : un **Nom affiché** (le texte du bouton) et un **Lien**.
 
-1. Ouvre le dossier `fichiers/`, clique sur **Add file** ▸ **Upload files**.
-2. Glisse ton fichier dans la page (renomme-le avant, sans espaces ni accents : `rack-id-gems.adg`).
-3. **Commit changes**.
-4. Dans le fichier du nœud, sous `telechargements:` ajoute une ligne :
-
-```
-telechargements:
-  - Rack ID gems | rack-id-gems.adg
-```
-
-Avant la barre `|` : le nom affiché sur le bouton. Après : le nom du fichier.
-
-**Cas 2 : un fichier ou un dossier de ton Dropbox (samples, packs, gros fichiers)**
+**Cas 1 : un fichier de ton Dropbox (samples, packs, gros fichiers) : le plus courant**
 
 Le fichier reste sur ton Dropbox. Le site affiche juste un bouton **⬇ Télécharger** :
 la personne clique, et le téléchargement démarre tout de suite, sans passer par la page Dropbox.
 
 1. Sur dropbox.com (ou dans l'appli Dropbox), survole le fichier ou le dossier ▸ **Partager**.
 2. Vérifie que l'accès est réglé sur **« Toute personne disposant du lien »** (et pas « Personnes invitées seulement »).
-3. Clique sur **Copier le lien**.
-4. Dans le fichier du nœud, colle ce lien après la barre `|` :
-
-```
-telechargements:
-  - Kick ID gem | https://www.dropbox.com/scl/fi/xxxx/kick-id-gem.wav?rlkey=yyyy&dl=0
-  - Pack de samples ID gems | https://www.dropbox.com/scl/fo/xxxx/yyyy?rlkey=zzzz&dl=0
-  - Preset Vital | basse-trance.vital
-```
+3. Clique sur **Copier le lien**, et colle-le dans **Lien**.
 
 Colle le lien tel quel : le site le transforme tout seul en téléchargement direct.
 
@@ -188,43 +144,30 @@ Colle le lien tel quel : le site le transforme tout seul en téléchargement dir
 - Limite Dropbox : avec un compte gratuit, les liens partagés peuvent télécharger environ 20 Go par jour au total
   (200 Go avec un compte payant). Largement assez pour une dizaine de participants ; à surveiller si le site grandit.
 
+**Cas 2 : un petit fichier posé sur le site (preset, rack, PDF… moins de 25 Mo)**
+
+Admin ▸ **Médias** (icône image) ▸ **Envoyer**, choisis le fichier (renomme-le avant, sans espaces ni accents :
+`rack-id-gems.adg`). Puis, dans **Lien**, écris juste son nom : `rack-id-gems.adg`.
+
+
 ---
 
 ## 6. Le Shop : donner tes packs de samples
 
 L'onglet **Shop** apparaît dans le menu dès qu'il y a au moins un pack.
 
-1. Ouvre le dossier `shop/`, puis `_modele.md`, et copie son texte (icône **Copy raw file**).
-2. Dans `shop/`, **Add file** ▸ **Create new file**, nom par exemple `id-gems-vol-1.md`, colle et remplis :
-
-```
----
-titre: ID Gems Vol. 1
-prix: prix libre
-image: id-gems-vol-1.jpg
-telechargement: https://www.dropbox.com/scl/fo/xxxx/yyyy?rlkey=zzzz&dl=0
-gumroad: https://tonnom.gumroad.com/l/idgems
-contenu: 80 samples WAV, 24 bits, 320 Mo
-noeuds:
-  - id-gems-2-min-de-matiere
----
-
-Des happy accidents tirés de mes sessions Vital, prêts à poser.
-```
-
-3. **Commit changes**.
+Admin ▸ **Shop** ▸ **Nouveau**, remplis, **Enregistrer**.
 
 - **prix** : `gratuit`, `prix libre` ou un prix (`9 €`). C'est seulement l'étiquette affichée sur la carte.
 - **telechargement** : le lien de partage Dropbox du pack (fichier .zip ou dossier), collé tel quel.
   Il donne un bouton **⬇ Télécharger gratuitement** qui lance le téléchargement direct.
 - **gumroad** : facultatif. À côté du téléchargement, il donne un bouton **♥ Soutenir sur Gumroad**
   pour ceux qui veulent te payer quand même. Sans lien Dropbox, le bouton devient « Récupérer sur Gumroad ».
-- **image** : la pochette, de préférence carrée. Envoie-la dans `fichiers/` (voir la partie 5) et écris son nom.
-  Vide = un petit ♫ à la place.
-- **noeuds** : les techniques qui vont avec. Le pack est alors aussi proposé en bas de leur fiche.
+- **image** : la pochette, de préférence carrée (bouton pour l'envoyer directement). Vide = un petit ♫ à la place.
+- **Techniques liées** : celles qui vont avec. Le pack est alors aussi proposé en bas de leur fiche.
 - **ordre** : facultatif, un nombre pour choisir l'ordre d'affichage (1 en premier).
 
-Retirer un pack : supprime son fichier (trois points `...` ▸ **Delete file**).
+Retirer un pack : ouvre-le ▸ **Supprimer**.
 
 ---
 
@@ -233,25 +176,11 @@ Retirer un pack : supprime son fichier (trois points `...` ▸ **Delete file**).
 Même principe que le Shop, en plus simple : une liste d'outils gratuits rangés par catégorie.
 L'onglet **Toolbox** apparaît dès qu'il y a au moins un outil.
 
-1. Ouvre le dossier `toolbox/`, puis `_modele.md`, et copie son texte.
-2. Dans `toolbox/`, **Add file** ▸ **Create new file**, nom par exemple `rack-eq-random.md`, colle et remplis :
-
-```
----
-titre: Rack EQ random
-categorie: Racks
-telechargement: https://www.dropbox.com/scl/fi/xxxx/eq-random.adg?rlkey=yyyy&dl=0
-contenu: Rack Ableton 12, 40 Ko
-noeuds:
-  - eq-random-natif
----
-
-Glisse-le sur une piste, puis clique sur le dé du rack.
-```
+Admin ▸ **Toolbox** ▸ **Nouveau**, remplis, **Enregistrer**.
 
 - **categorie** : le nom de la rubrique (Racks, Presets Vital, Templates…). Écris-la toujours pareil.
-- **noeuds** : facultatif, l'outil apparaît alors aussi sur la fiche de ces techniques.
-- Le nom de l'onglet et sa phrase d'accueil se changent dans `reglages.txt` (`toolbox_titre`, `toolbox_intro`).
+- **Techniques liées** : facultatif, l'outil apparaît alors aussi sur la fiche de ces techniques.
+- Le nom de l'onglet et sa phrase d'accueil se changent dans **Réglages**.
 
 ---
 
@@ -273,59 +202,63 @@ reste de nouveaux : chaque lot que tu ajoutes redonne de l'intérêt à la roule
 
 **Ajouter des lots**
 
-Dans le dossier `butin/`, il y a un fichier par rareté : `commun.txt`, `rare.txt`, `epique.txt`, `legendaire.txt`.
-Ouvre-le, clique sur le crayon ✏️ et ajoute **une ligne par lot** :
+Admin ▸ **Roulette** ▸ choisis la rareté (Commun, Rare, Épique, Légendaire) ▸ **Ajouter** un lot :
 
-```
-ID gem #12 : drone qui craque | https://www.dropbox.com/scl/fi/xxxx/id-gem-12.wav?rlkey=yyyy&dl=0
-Preset Vital : rolling bass | https://www.dropbox.com/scl/fi/xxxx/rolling-bass.vital?rlkey=yyyy&dl=0
-```
+- **Nom** : ce que l'élève découvre en gagnant (« ID gem #12 : drone qui craque ») ;
+- **Lien** : le lien de partage Dropbox, collé tel quel (fichier ou dossier, comme pour les téléchargements).
 
-Avant la barre `|` : le nom que l'élève découvre en gagnant. Après : le lien de partage Dropbox, collé tel quel
-(fichier ou dossier, comme pour les téléchargements). Tu peux coller des dizaines de lignes d'un coup.
-
-- **⚠ Les lots actuels sont des exemples avec de faux liens** (ils commencent par « (exemple) ») : supprime ces lignes
+- **⚠ Les lots actuels sont des exemples avec de faux liens** (ils commencent par « (exemple) ») : supprime-les
   et mets les tiens.
 - **Ne change pas le lien d'un lot** une fois en ligne : c'est lui qui sert à reconnaître le lot dans les collections.
   Le nom, lui, peut changer sans souci.
-- **Retirer un lot** : supprime sa ligne. Il disparaît aussi des collections.
+- **Retirer un lot** : supprime-le de la liste. Il disparaît aussi des collections.
 - L'onglet **🎟 Roulette** et la jauge de niveau en haut n'apparaissent que s'il y a au moins un lot.
 
-**Régler les chances, les noms et les titres de niveau** : dans `reglages.txt`, partie « La roulette ».
-Par exemple `rare: Rare | 28` veut dire : nom affiché « Rare », 28 % de chances. Le « filet de sécurité » garantit
-au moins un lot Rare ou mieux tous les 10 tirages. Les titres de niveau (« Bidouilleur », « Sound designer »…) se
-changent dans la même partie, un par ligne.
+**Régler les chances, les noms et les titres de niveau** : admin ▸ **Réglages**. Chaque rareté a un nom affiché
+et une chance en % (Rare : 28 %). Le « filet de sécurité » garantit au moins un lot Rare ou mieux tous les 10 tirages.
+Les titres de niveau (« Bidouilleur », « Sound designer »…) se changent au même endroit.
 
 **À savoir** : tout est enregistré dans le navigateur de l'élève (comme les cases « je l'ai fait »), et un petit malin
 qui fouille le code de la page peut trouver les liens. Ne mets donc dans la roulette que ce que tu acceptes de donner.
 
 ---
 
-## 9. Changer le nom du site, le lien « Il me manque un truc », l'ordre des branches
+## 9. Ajouter un onglet : les pages libres
 
-Tout est dans `reglages.txt`, avec des explications à l'intérieur.
+Admin ▸ **Pages (onglets)** ▸ **Nouveau** : un **titre** (le nom de l'onglet), un **ordre** (les pages se rangent
+au bout du menu : 1 = la première) et le **texte**. Enregistre : l'onglet apparaît dans le menu du site.
 
-- `nom_du_site:` le nom en haut de la page et dans l'onglet.
-- `formulaire_lien:` colle le lien de ton Google Form (il passe en priorité).
-- `formulaire_email:` sinon, ton adresse : le lien ouvrira la messagerie de la personne.
+Pour une présentation, un planning des masterclass, une FAQ, des liens utiles… Le texte accepte la même mise en forme
+que les fiches, des images (bouton image de l'éditeur) et des vidéos YouTube (lien seul sur sa ligne).
+Supprimer la page enlève l'onglet.
+
+---
+
+## 10. Changer le nom du site, le lien « Il me manque un truc », l'ordre des thèmes
+
+Admin ▸ **Réglages** (sur GitHub : le fichier `reglages.yml`).
+
+- **Nom du site** : en haut de la page et dans l'onglet du navigateur.
+- **Lien d'un formulaire** : colle le lien de ton Google Form (il passe en priorité).
+- **E-mail** : sinon, ton adresse : le lien ouvrira la messagerie de la personne.
   **⚠ Pour l'instant c'est une adresse bidon (`ton-adresse@exemple.fr`) : à remplacer.**
-- `shop_titre:` et `shop_intro:` le nom de l'onglet Shop et sa phrase d'accueil.
-- `ordre_des_branches:` la première est mise en avant comme « point de départ ».
+- Noms et phrases d'accueil du Shop, de la Toolbox et de la Roulette.
+- **Ordre des thèmes** : le premier est mis en avant comme « point de départ ».
 
 Créer un Google Form : [forms.google.com](https://forms.google.com) ▸ **Vierge** ▸ une question
 « Qu'est-ce qui te manque ? » (paragraphe) ▸ bouton **Envoyer** ▸ onglet du lien 🔗 ▸ **Copier**.
 
 ---
 
-## 10. Changer les couleurs et les polices
+## 11. Changer les couleurs et les polices
 
-Ouvre `apparence.css`. Chaque ligne est commentée : `--fond` pour le fond, `--accent` pour la couleur
+Sur GitHub, ouvre `apparence.css` et clique sur le crayon ✏️. Chaque ligne est commentée : `--fond` pour le fond, `--accent` pour la couleur
 des boutons, `--branche-1` à `--branche-8` pour les couleurs des branches, etc.
 Change le code couleur (par exemple `#f2b84b`), **Commit changes**, et c'est en ligne.
 
 ---
 
-## 11. Vérifier que la mise en ligne s'est bien passée
+## 12. Vérifier que la mise en ligne s'est bien passée
 
 Onglet **Actions** de ton projet sur GitHub :
 
@@ -334,19 +267,41 @@ Onglet **Actions** de ton projet sur GitHub :
 - croix rouge ❌ = le site n'a pas été mis à jour (l'ancienne version reste en ligne, rien n'est cassé).
   Clique dessus pour lire le message, ou envoie-le moi.
 
-Quand quelque chose est mal écrit dans un nœud (un prérequis qui n'existe pas, un lien vidéo non reconnu,
+Quand quelque chose est mal écrit dans une technique (un prérequis qui n'existe pas, un lien vidéo non reconnu,
 un fichier introuvable), le site se publie quand même, et le message est listé dans **Actions** ▸ la dernière
 mise en ligne ▸ **publier** ▸ étape **Run npm run build**, avec un ⚠.
 
 ---
 
-## 12. Bon à savoir
+## 13. Bon à savoir
 
 - **La progression** (cases « je l'ai fait », « reprendre où j'en étais ») est enregistrée dans le navigateur de
   chaque participant. Elle ne te remonte pas, et elle ne suit pas d'un téléphone à un ordinateur.
   Le code est prêt pour ajouter des comptes plus tard (tout est dans `site/progression.js`).
-- **Renommer un fichier de nœud** fait perdre la case « fait » de ce nœud aux participants. Changer le titre, non.
+- **Renommer le fichier d'une technique** (sur GitHub) fait perdre la case « fait » de ce nœud aux participants. Changer le titre, non.
 - Sur téléphone, le site s'ouvre en vue **Liste** ; le bouton **Constellation / Liste** permet de changer.
+
+---
+
+---
+
+## 14. Modifier les fichiers à la main sur GitHub (sans l'admin)
+
+| Dossier ou fichier | À quoi il sert |
+|---|---|
+| `noeuds/` | Un fichier par technique. |
+| `pages/` | Un fichier par page libre (onglet). |
+| `toolbox/`, `shop/` | Un fichier par outil, par pack. |
+| `butin/` | Les lots de la roulette, un fichier par rareté (`commun.yml`…). |
+| `fichiers/` | Les fichiers posés sur le site (presets, images). |
+| `reglages.yml` | Les réglages. |
+| `apparence.css` | Les couleurs et les polices. |
+| `modeles/` | Des modèles à copier pour créer un fichier à la main. |
+
+Le reste (`site/`, `outils/`, `tests/`, `.github/`) c'est le moteur : pas besoin d'y toucher.
+
+Pour modifier : ouvre le fichier sur GitHub ▸ crayon ✏️ ▸ modifie ▸ bouton vert **Commit changes...** ▸ **Commit changes**.
+Pour créer : dans le dossier, **Add file** ▸ **Create new file**, nom sans espace ni accent, finissant par `.md`.
 
 ---
 

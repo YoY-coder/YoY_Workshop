@@ -327,3 +327,8 @@ a.raccourci:hover { background: var(--fond-carte-survol); }
   .voisins { grid-template-columns: 1fr; }
   .liste { grid-template-columns: 1fr; padding-top: 12px; }
 }
+
+/* Pages libres (dossier pages/, modifiables depuis l'admin) */
+.page-libre { max-width: 760px; margin: 0 auto; }
+.page-libre .texte { line-height: 1.65; }
+.page-libre .texte .video { margin: 18px 0; }

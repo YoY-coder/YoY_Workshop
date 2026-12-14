@@ -13,7 +13,7 @@ Une ou deux phrases : à quoi sert cet outil, comment l'installer.
 <!--
 MODÈLE D'OUTIL POUR LA TOOLBOX : copie ce fichier dans le dossier toolbox/, renomme la copie
 (sans espaces ni accents, par exemple « rack-eq-random.md »), puis remplis-la.
-Les fichiers dont le nom commence par _ (comme celui-ci) n'apparaissent pas sur le site.
+Le plus simple : crée les techniques depuis l'espace admin (adresse-du-site/admin/).
 
 - titre : le nom de l'outil.
 - categorie : sert à ranger la Toolbox en rubriques (ex. Racks, Presets Vital, Templates, Samples de base).

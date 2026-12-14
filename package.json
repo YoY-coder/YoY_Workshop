@@ -13,6 +13,8 @@
     "node": ">=20"
   },
   "dependencies": {
-    "marked": "^18.4.1"
+    "@sveltia/cms": "^5.7.6",
+    "marked": "^18.4.1",
+    "yaml": "^2.9.1"
   }
 }

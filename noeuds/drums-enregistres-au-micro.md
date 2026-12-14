@@ -5,13 +5,6 @@ prerequis:
 liens:
 video:
 telechargements:
+tip:
+exercice:
 ---
-
-## Tip
-
-
-## Exercice
-
-
-## Texte libre
-

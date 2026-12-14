@@ -94,3 +94,51 @@ test("liens « voir aussi » : dans les deux sens, sans doublon avec les flèche
   assert.deepEqual(r.noeuds.b.voirAussi, ["a"]);
   assert.deepEqual(r.noeuds.c.voirAussi, []);
 });
+
+test("fichiers écrits par l'admin (YAML complet) et pages libres", async () => {
+  const { lireNoeud, lirePage, lireReglages } = await import("../outils/contenu.mjs");
+  const { noeud: n } = lireNoeud("essai", `---
+titre: "Essai : admin"
+branche: Sound design
+prerequis:
+  - resampling
+liens: []
+video: ""
+telechargements:
+  - nom: Pack
+    lien: https://www.dropbox.com/s/abc/pack.zip?dl=0
+tip: |-
+  Ligne **un**
+  ligne deux
+exercice: Fais-le.
+---
+Texte libre.
+`);
+  assert.equal(n.titre, "Essai : admin");
+  assert.deepEqual(n.prerequisTexte, ["resampling"]);
+  assert.equal(n.telechargements.length, 1);
+  assert.match(n.telechargements[0].lien, /dl=1/);
+  assert.match(n.tip, /<strong>un<\/strong>/);
+  assert.match(n.exercice, /Fais-le/);
+  assert.match(n.texte, /Texte libre/);
+
+  const p = lirePage("a-propos", `---
+titre: À propos
+ordre: 2
+---
+Bonjour.
+
+https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=30
+`);
+  assert.equal(p.titre, "À propos");
+  assert.equal(p.ordre, 2);
+  assert.match(p.html, /youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?rel=0&amp;start=30/);
+
+  const r = lireReglages(`nom_du_site: Test
+raretes:
+  commun: { nom: Commun, chance: 70 }
+garantie_tous_les: 5
+`);
+  assert.equal(r.nom, "Test");
+  assert.equal(r.garantie, 5);
+});

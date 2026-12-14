@@ -1,0 +1,43 @@
+# RÉGLAGES DU SITE : le plus simple est de les modifier dans l'espace admin (onglet Réglages).
+nom_du_site: YoY Workshop
+sous_titre: "Sound design, mix, compo et workflow sur Ableton : les techniques des masterclass, à explorer dans l'ordre qu'on veut."
+formulaire_lien:
+formulaire_email: ton-adresse@exemple.fr
+formulaire_sujet: "YoY Workshop : il me manque un truc"
+texte_du_lien: Il me manque un truc
+shop_titre: Shop
+shop_intro: Mes packs de samples, à télécharger. Presque tout est gratuit pour les participants aux masterclass ; si tu veux soutenir, le lien Gumroad est là.
+toolbox_titre: Toolbox
+toolbox_intro: "Les outils pour avancer : racks, templates, presets de départ. Tout est gratuit."
+roulette_titre: Roulette
+raretes:
+  commun:
+    nom: Commun
+    chance: 60
+  rare:
+    nom: Rare
+    chance: 28
+  epique:
+    nom: Épique
+    chance: 10
+  legendaire:
+    nom: Légendaire
+    chance: 2
+garantie_tous_les: 10
+titres_de_niveau:
+  - Bidouilleur
+  - Apprenti sound designer
+  - Chasseur de happy accidents
+  - Tordeur de presets
+  - Sculpteur de basses
+  - Architecte du groove
+  - Alchimiste du resampling
+  - Sound designer
+  - Maître des ID gems
+  - Légende de la MAO
+ordre_des_branches:
+  - Des ID gems aux happy accidents
+  - Kick et basse
+  - Racks et aléatoire
+  - Drums et groove
+  - Audio, transitions et sample pack

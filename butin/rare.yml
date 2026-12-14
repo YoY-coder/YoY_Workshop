@@ -1,0 +1,8 @@
+# Lots « rare » de la roulette : le plus simple est de les modifier dans l'espace admin (onglet Roulette).
+lots:
+  - nom: "(exemple) Preset Vital : rolling bass"
+    lien: https://www.dropbox.com/scl/fi/exemple11/rolling-bass.vital?rlkey=exemple&dl=0
+  - nom: "(exemple) Preset Vital : pad accident"
+    lien: https://www.dropbox.com/scl/fi/exemple12/pad-accident.vital?rlkey=exemple&dl=0
+  - nom: "(exemple) Rack : EQ random"
+    lien: https://www.dropbox.com/scl/fi/exemple13/eq-random.adg?rlkey=exemple&dl=0

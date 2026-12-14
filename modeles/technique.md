@@ -12,10 +12,10 @@ telechargements:
 <!--
 MODÈLE DE NŒUD : copie ce fichier, renomme la copie (sans espaces ni accents,
 par exemple « sidechain-ghost-kick.md »), puis remplis-la.
-Les fichiers dont le nom commence par _ (comme celui-ci) n'apparaissent pas sur le site.
+Le plus simple : crée les techniques depuis l'espace admin (adresse-du-site/admin/).
 
 - titre : le nom affiché sur le site.
-- branche : exactement le nom d'une branche (voir reglages.txt). Un nouveau nom crée une nouvelle branche.
+- branche : exactement le nom d'une branche (voir reglages.yml). Un nouveau nom crée une nouvelle branche.
 - prerequis : les nœuds à voir AVANT celui-ci (flèche). À n'utiliser que si c'est vraiment nécessaire.
   Les nœuds à voir avant, un par ligne avec un tiret.
   On écrit le nom du fichier (sans .md) ou le titre du nœud. Aucun prérequis : laisse la liste vide.

@@ -8,13 +8,6 @@ liens:
   - proba-generator-melodies-random
 video:
 telechargements:
+tip:
+exercice:
 ---
-
-## Tip
-
-
-## Exercice
-
-
-## Texte libre
-

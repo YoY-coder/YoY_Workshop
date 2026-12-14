@@ -1,18 +1,11 @@
 ---
-titre: Vital : prise en main
+titre: "Vital : prise en main"
 branche: Des ID gems aux happy accidents
 prerequis:
   - bases-de-la-synthese
 liens:
 video:
 telechargements:
+tip:
+exercice:
 ---
-
-## Tip
-
-
-## Exercice
-
-
-## Texte libre
-

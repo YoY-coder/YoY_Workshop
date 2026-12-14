@@ -1,5 +1,0 @@
-# LOTS RARES : une ligne par lot, sous la forme   Nom du lot | lien Dropbox
-# ⚠ Les lots ci-dessous sont des EXEMPLES avec de faux liens : remplace-les par les tiens.
-(exemple) Preset Vital : rolling bass | https://www.dropbox.com/scl/fi/exemple11/rolling-bass.vital?rlkey=exemple&dl=0
-(exemple) Preset Vital : pad accident | https://www.dropbox.com/scl/fi/exemple12/pad-accident.vital?rlkey=exemple&dl=0
-(exemple) Rack : EQ random | https://www.dropbox.com/scl/fi/exemple13/eq-random.adg?rlkey=exemple&dl=0

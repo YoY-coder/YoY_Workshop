@@ -14,7 +14,7 @@ Description du pack : ce qu'il y a dedans, comment tu l'as fait, à quoi il sert
 <!--
 MODÈLE DE PACK POUR LE SHOP : copie ce fichier dans le dossier shop/, renomme la copie
 (sans espaces ni accents, par exemple « id-gems-vol-1.md »), puis remplis-la.
-Les fichiers dont le nom commence par _ (comme celui-ci) n'apparaissent pas sur le site.
+Le plus simple : crée les techniques depuis l'espace admin (adresse-du-site/admin/).
 
 - titre : le nom du pack.
 - prix : gratuit, prix libre, ou un prix (ex. 9 €). C'est juste l'étiquette affichée.

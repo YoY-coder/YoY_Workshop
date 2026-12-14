@@ -1,7 +1,8 @@
-// Lecture du contenu : les fichiers de noeuds/ et le fichier reglages.txt.
+// Lecture du contenu : les fichiers de noeuds/ et le fichier de réglages.
 // Ce module ne touche ni au navigateur ni au réseau : il transforme du texte en données.
 
 import { marked } from "marked";
+import YAML from "yaml";
 
 // ---------------------------------------------------------------------------
 // Petits outils
@@ -38,6 +39,20 @@ export function lireEntete(texte) {
   const m = propre.match(/^\s*---\n([\s\S]*?)\n---[ \t]*(?:\n|$)/);
   if (!m) return { champs: {}, corps: propre };
 
+  // 1. Vrai YAML (c'est ce qu'écrit l'espace admin)
+  try {
+    const yaml = YAML.parse(m[1]);
+    if (yaml && typeof yaml === "object" && !Array.isArray(yaml)) {
+      const champs = {};
+      for (const [cle, valeur] of Object.entries(yaml)) {
+        champs[normaliser(cle).replace(/ /g, "_")] = valeur == null ? "" : valeur;
+      }
+      return { champs, corps: propre.slice(m[0].length) };
+    }
+  } catch {
+    // 2. Sinon, lecture tolérante (fichiers écrits à la main, ex. « titre: ID gems : 2 min »)
+  }
+
   const champs = {};
   let cleCourante = null;
   for (const ligne of m[1].split("\n")) {
@@ -63,7 +78,11 @@ export function lireEntete(texte) {
 /** Une valeur d'en-tête vers une liste : liste à tirets, "a, b", ou "[a, b]". */
 export function enListe(valeur) {
   if (valeur == null) return [];
-  if (Array.isArray(valeur)) return valeur.map((v) => v.trim()).filter(Boolean);
+  if (Array.isArray(valeur)) {
+    return valeur
+      .map((v) => (v && typeof v === "object" ? v : String(v ?? "").trim()))
+      .filter((v) => (typeof v === "object" ? Object.keys(v).length > 0 : v));
+  }
   const v = String(valeur).trim().replace(/^\[(.*)\]$/, "$1");
   if (!v || normaliser(v) === "aucun" || normaliser(v) === "rien") return [];
   return v.split(",").map((x) => sansGuillemets(x)).filter(Boolean);
@@ -130,6 +149,11 @@ export function lienDirect(lien) {
 }
 
 export function lireTelechargement(texte) {
+  // Forme écrite par l'admin : { nom, lien }
+  if (texte && typeof texte === "object") {
+    const nom = String(texte.nom || "").trim(), lien = String(texte.lien || "").trim();
+    texte = nom ? `${nom} | ${lien}` : lien;
+  }
   const [a, b] = String(texte).split("|").map((x) => x.trim());
   const cible = b || a;
   const externe = /^https?:\/\//i.test(cible);
@@ -183,7 +207,30 @@ export function decouperCorps(corps) {
 
 export function enHtml(markdown) {
   if (!markdown) return "";
-  return marked.parse(markdown, { async: false });
+  return integrerVideos(marked.parse(String(markdown), { async: false }));
+}
+
+/** Un lien YouTube seul sur sa ligne devient une vidéo intégrée */
+export function integrerVideos(html) {
+  return html.replace(/<p>\s*(?:<a href="([^"]+)"[^>]*>[^<]*<\/a>|(https?:\/\/[^\s<]+))\s*<\/p>/g, (tout, href, brut) => {
+    const lien = (href || brut || "").replace(/&amp;/g, "&");
+    const id = idYoutube(lien);
+    if (!id) return tout;
+    const debut = debutVideo(lien);
+    return `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${id}?rel=0${debut ? `&amp;start=${debut}` : ""}" title="Vidéo YouTube" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+  });
+}
+
+/** Une page libre (dossier pages/) : un onglet du menu */
+export function lirePage(id, texte) {
+  const { champs, corps } = lireEntete(texte);
+  const ordre = Number(champs.ordre);
+  return {
+    id,
+    titre: String(champs.titre || id),
+    ordre: champs.ordre !== "" && Number.isFinite(ordre) ? ordre : 1000,
+    html: enHtml(corps.replace(/<!--[\s\S]*?-->/g, "").trim()),
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -207,8 +254,9 @@ export function lireNoeud(id, texte) {
     liensTexte: enListe(champs.liens || champs.voir_aussi),
     video: videoId ? { id: videoId, debut: debutVideo(lienVideo) } : null,
     telechargements: enListe(champs.telechargements).map(lireTelechargement),
-    tip: enHtml(sections.tip),
-    exercice: enHtml(sections.exercice),
+    // Le tip et l'exercice peuvent être dans l'en-tête (admin) ou en sections « ## Tip » (à la main)
+    tip: enHtml(String(champs.tip || "").trim() || sections.tip),
+    exercice: enHtml(String(champs.exercice || "").trim() || sections.exercice),
     texte: enHtml(sections.texte),
   };
   noeud.bientot = !noeud.video && !noeud.tip && !noeud.exercice && !noeud.texte && noeud.telechargements.length === 0;
@@ -331,7 +379,7 @@ function ordreTitre(a, b) {
 }
 
 // ---------------------------------------------------------------------------
-// reglages.txt : même format que l'en-tête d'un nœud, sans les ---
+// reglages.yml (ou ancien reglages.txt) : même format que l'en-tête d'un nœud, sans les ---
 // ---------------------------------------------------------------------------
 
 export function lireReglages(texte) {
@@ -355,8 +403,10 @@ export function lireReglages(texte) {
     titresDeNiveau: enListe(champs.titres_de_niveau),
     garantie: parseInt(champs.garantie_tous_les, 10),
     raretes: Object.fromEntries(["commun", "rare", "epique", "legendaire"].map((id) => {
-      const [nom, chance] = String(champs[id] || "").split("|").map((x) => x.trim());
-      return [id, { nom: nom || "", chance: chance === undefined || chance === "" ? NaN : Number(chance.replace("%", "").replace(",", ".")) }];
+      // Forme admin : raretes: { commun: { nom, chance } } ; forme texte : commun: Commun | 60
+      const objet = champs.raretes && typeof champs.raretes === "object" ? champs.raretes[id] : null;
+      const [nom, chance] = objet ? [String(objet.nom ?? ""), String(objet.chance ?? "")] : String(champs[id] || "").split("|").map((x) => x.trim());
+      return [id, { nom: (nom || "").trim(), chance: chance === undefined || String(chance).trim() === "" ? NaN : Number(String(chance).replace("%", "").replace(",", ".")) }];
     })),
     shopIntro: champs.shop_intro || "",
     demande,
