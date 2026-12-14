@@ -35,7 +35,7 @@
   }
 
   /** Familles spéciales : un symbole à elles, un « Bravo ! » quand on en gagne une */
-  var SPECIALES = { melodique: "♫", voix: "∿" };
+  var SPECIALES = { melodique: "♫", voix: "∿", drums: "◉" };
   function classeRarete(r) { return "rarete-" + r.id + (SPECIALES[r.id] ? " est-speciale" : ""); }
 
   /** Bouton « Écouter » : aperçu du son, lu directement depuis Dropbox */

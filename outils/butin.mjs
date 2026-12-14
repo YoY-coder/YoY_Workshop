@@ -4,12 +4,13 @@
 
 import { lienDirect } from "./contenu.mjs";
 
-/** Les raretés, de la plus courante à la plus rare (« IDGem mélodique » en vert et « IDGem voix » en bleu clair : des familles à part). Le nom du fichier est fixe. */
+/** Les raretés, de la plus courante à la plus rare (« IDGem mélodique » en vert « IDGem voix » en bleu clair, « IDGem drums » en jaune : des familles à part). Le nom du fichier est fixe. */
 export const RARETES = [
   { id: "commun", nom: "Commun", chance: 60 },
   { id: "rare", nom: "Rare", chance: 28 },
   { id: "melodique", nom: "IDGem mélodique", chance: 11 },
   { id: "voix", nom: "IDGem voix", chance: 11 },
+  { id: "drums", nom: "IDGem drums", chance: 10 },
   { id: "epique", nom: "Épique", chance: 10 },
   { id: "legendaire", nom: "Légendaire", chance: 2 },
 ];

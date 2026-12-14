@@ -15,19 +15,22 @@ roulette_titre: Roulette
 raretes:
   commun:
     nom: Commun
-    chance: 45
+    chance: 40
   rare:
     nom: Rare
-    chance: 22
+    chance: 20
   melodique:
     nom: IDGem mélodique
-    chance: 11
+    chance: 10
   voix:
     nom: IDGem voix
-    chance: 11
+    chance: 10
+  drums:
+    nom: IDGem drums
+    chance: 10
   epique:
     nom: Épique
-    chance: 9
+    chance: 8
   legendaire:
     nom: Légendaire
     chance: 2
