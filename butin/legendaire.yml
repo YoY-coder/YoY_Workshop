@@ -1,2 +1,4 @@
-# Lots « legendaire » de la roulette : le plus simple est de les modifier dans l'espace admin (onglet Roulette).
-lots: []
+# Lots « légendaire » de la roulette : le plus simple est de les modifier dans l'espace admin (onglet Roulette).
+lots:
+  - nom: "Lite Ultimate YoY : la méga banque Vital (quasiment tout)"
+    lien: https://www.dropbox.com/scl/fi/48rzbj5592vnb2x31eb79/Lite-ultimate-YoY.vitalbank?rlkey=4xgjp2591pacsdex7p00xd6yn&dl=0

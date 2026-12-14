@@ -490,3 +490,9 @@ h1, h2, h3 { font-weight: 500; letter-spacing: .01em; }
 .carte-lot.rarete-vital, .resultat.rarete-vital { border-color: transparent;
   background: linear-gradient(var(--fond), var(--fond)) padding-box, var(--degrade-rarete) border-box; }
 .collection-rarete.rarete-vital { border-left: 0; padding-left: 16px; background: var(--degrade-rarete) left / 4px 100% no-repeat; }
+
+/* Légendaire : le jackpot, plus gros, qui pulse */
+.rarete-legendaire .resultat-bravo { font-size: 2rem; animation: bravo .9s cubic-bezier(.2, 1.6, .4, 1) both, pulse-legende 1.6s ease-in-out .9s infinite; }
+.resultat.rarete-legendaire { border-width: 2px; }
+@keyframes pulse-legende { 50% { text-shadow: 0 0 34px var(--rarete-legendaire), 0 0 6px var(--rarete-legendaire); } }
+@media (prefers-reduced-motion: reduce) { .rarete-legendaire .resultat-bravo { animation: none; } }

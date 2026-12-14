@@ -213,7 +213,9 @@ Admin ▸ **Roulette** ▸ choisis la rareté (Commun, Rare, Épique, Légendair
 
 - **IDGems mélodiques** (en **vert**), **IDGems voix** (en **bleu clair**) et **IDGems drums et percs** (en **jaune**)
   **IDGems basse** (en **bleu foncé**), **IDGems FX** (en **rose**) et **Presets Vital** (dégradé **bleu-violet**) :
-  six familles à part, entre Rare et Épique (10 % de chances chacune). Quand un élève en gagne une, un grand « Bravo ! » à sa couleur s'affiche. Pour un fichier son (.wav, .mp3…), un bouton **▶ Écouter**
+  six familles à part (15 % de chances chacune). Au-dessus : **Épique** (8 %, les banques Vital complètes)
+  et **Légendaire** (2 %, le jackpot : la méga banque), avec un « ★ Jackpot ! ★ ».
+- Les chances sont des **poids** : seules les familles qui ont des lots comptent, et le site les ramène sur 100. Quand un élève en gagne une, un grand « Bravo ! » à sa couleur s'affiche. Pour un fichier son (.wav, .mp3…), un bouton **▶ Écouter**
   permet d'en écouter un aperçu, directement depuis Dropbox, sans le télécharger.
 - Les familles sans lot n'apparaissent pas dans la roulette : leurs chances sont réparties entre les autres.
 - **Ne change pas le lien d'un lot** une fois en ligne : c'est lui qui sert à reconnaître le lot dans les collections.

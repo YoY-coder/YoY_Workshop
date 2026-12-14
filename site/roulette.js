@@ -35,7 +35,7 @@
   }
 
   /** Familles spéciales : un symbole à elles, un « Bravo ! » quand on en gagne une */
-  var SPECIALES = { melodique: "♫", voix: "∿", drums: "◉", basse: "▼", fx: "✺", vital: "⬢" };
+  var SPECIALES = { melodique: "♫", voix: "∿", drums: "◉", basse: "▼", fx: "✺", vital: "⬢", epique: "❖", legendaire: "★" };
   function classeRarete(r) { return "rarete-" + r.id + (SPECIALES[r.id] ? " est-speciale" : ""); }
 
   /** Bouton « Écouter » : aperçu du son, lu directement depuis Dropbox */
@@ -98,7 +98,7 @@
 
   function blocResultat(gain) {
     return '<div class="resultat ' + classeRarete(gain.rarete) + '" role="status">' +
-      (SPECIALES[gain.rarete.id] ? '<span class="resultat-bravo">✦ Bravo ! ✦</span>' : "") +
+      (SPECIALES[gain.rarete.id] ? '<span class="resultat-bravo">' + (gain.rarete.id === "legendaire" ? "★ Jackpot ! ★" : "✦ Bravo ! ✦") + "</span>" : "") +
       '<span class="resultat-rarete">' + echapper(gain.rarete.nom) + "</span>" +
       '<strong class="resultat-nom">' + echapper(gain.lot.nom) + "</strong>" +
       '<span class="resultat-detail">Ajouté à ta collection</span>' +

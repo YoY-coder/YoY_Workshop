@@ -164,7 +164,7 @@ export function configAdmin({ depot, branches }) {
             { name: "shop_titre", label: "Nom de l'onglet Shop", widget: "string", required: false },
             { name: "shop_intro", label: "Phrase d'accueil du Shop", widget: "text", required: false },
             { name: "roulette_titre", label: "Nom de l'onglet Roulette", widget: "string", required: false },
-            { name: "raretes", label: "Raretés de la roulette", widget: "object", fields: [
+            { name: "raretes", label: "Raretés de la roulette", hint: "Les chances sont des poids : seules les familles qui ont des lots comptent, et le site les ramène sur 100.", widget: "object", fields: [
               rarete("commun", "Commun"), rarete("rare", "Rare"), rarete("melodique", "IDGem mélodique"), rarete("voix", "IDGem voix"), rarete("drums", "IDGem drums"), rarete("basse", "IDGem basse"), rarete("fx", "IDGem FX"), rarete("vital", "Preset Vital"), rarete("epique", "Épique"), rarete("legendaire", "Légendaire"),
             ] },
             { name: "garantie_tous_les", label: "Filet de sécurité : un lot Rare ou mieux tous les N tirages", widget: "number", value_type: "int", min: 2 },
