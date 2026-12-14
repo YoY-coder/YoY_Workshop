@@ -3,6 +3,7 @@ titre: ID gems : 2 min de matière
 branche: Des ID gems aux happy accidents
 prerequis:
   - resampling
+liens:
 video:
 telechargements:
 ---

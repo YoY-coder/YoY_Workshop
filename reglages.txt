@@ -18,6 +18,11 @@ texte_du_lien: Il me manque un truc
 shop_titre: Shop
 shop_intro: Mes packs de samples, à télécharger. Presque tout est gratuit pour les participants aux masterclass ; si tu veux soutenir, le lien Gumroad est là.
 
+# --- La Toolbox (un fichier par outil dans le dossier toolbox/) ---
+# L'onglet n'apparaît que s'il y a au moins un outil.
+toolbox_titre: Toolbox
+toolbox_intro: Les outils pour avancer : racks, templates, presets de départ. Tout est gratuit.
+
 # --- La roulette (les lots sont dans le dossier butin/, un fichier par rareté) ---
 # L'onglet n'apparaît que s'il y a au moins un lot.
 roulette_titre: Roulette

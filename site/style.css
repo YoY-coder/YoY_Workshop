@@ -98,40 +98,46 @@ a.raccourci:hover { background: var(--fond-carte-survol); }
 .pastille-bientot { border-style: dashed; border-color: var(--bientot); }
 .fleche-legende { color: var(--fleche-active); font-weight: 700; }
 
-/* --- L'arbre --- */
-.zone-arbre { overflow-x: auto; padding: 8px 0 24px; -webkit-overflow-scrolling: touch; }
-.arbre { position: relative; margin: 0 auto; }
-.arbre-fleches { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
-.fleche { fill: none; stroke: var(--fleche); stroke-width: 2; }
-.fleche-active { stroke: var(--fleche-active); }
-.pointe { fill: var(--fleche); }
-.pointe-active { fill: var(--fleche-active); }
-.arbre-branche {
-  position: absolute; white-space: nowrap;
-  font-family: var(--police-titres); font-weight: 600; font-size: .95rem;
-  color: var(--couleur-branche);
-}
-.noeud {
-  position: absolute;
-  display: flex; flex-direction: column; justify-content: center; gap: 2px;
-  padding: 6px 10px 6px 12px;
-  background: var(--fond-carte);
-  border: 1px solid var(--bordure);
-  border-left: 4px solid var(--couleur-branche);
-  border-radius: var(--arrondi);
-  color: var(--texte); text-decoration: none;
-  transition: transform .12s, background .12s;
-}
-.noeud:hover { background: var(--fond-carte-survol); transform: translateY(-1px); }
-.noeud-titre { font-size: .86rem; font-weight: 600; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.noeud-etat { font-size: .72rem; color: var(--texte-doux); min-height: 1em; }
-.noeud.est-fait { background: var(--fait-fond); border-color: var(--fait); border-left-color: var(--fait); }
-.noeud.est-fait .noeud-etat { color: var(--fait); font-weight: 600; }
-.noeud.est-bientot { border-style: dashed; border-left-style: solid; }
-.noeud.est-bientot .noeud-titre { color: var(--texte-doux); }
-.noeud.est-depart:not(.est-fait) { box-shadow: 0 0 0 2px var(--couleur-branche); }
-.noeud.est-depart:not(.est-fait) .noeud-etat { color: var(--couleur-branche); font-weight: 600; }
-.noeud.est-dernier { outline: 2px dashed var(--accent); outline-offset: 3px; }
+/* --- La constellation --- */
+.zone-arbre { padding: 12px clamp(8px, 2vw, 24px) 24px; }
+.carte { position: relative; height: min(74vh, 820px); min-height: 380px; border: 1px solid var(--bordure); border-radius: var(--arrondi); background: var(--fond); overflow: hidden; outline: none; }
+.carte:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
+.constellation { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.en-deplacement .constellation { cursor: grabbing; }
+.carte-outils { position: absolute; top: 10px; right: 10px; display: grid; gap: 6px; }
+.carte-outils button { width: 38px; height: 38px; border-radius: var(--arrondi); border: 1px solid var(--bordure); background: var(--fond-carte); color: var(--texte); font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.carte-outils button:hover { background: var(--fond-carte-survol); }
+.carte-aide { position: absolute; left: 12px; bottom: 8px; margin: 0; font-size: .75rem; color: var(--texte-doux); pointer-events: none; }
+.carte-aller { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 10px; font-size: .85rem; color: var(--texte-doux); }
+.carte-aller button { background: transparent; border: 1px solid var(--bordure); border-radius: 99px; padding: 4px 11px; color: var(--couleur-branche); cursor: pointer; font-size: .85rem; }
+.carte-aller button:hover { background: var(--fond-carte); }
+.carte-plein-ecran { position: fixed; inset: 0; z-index: 30; height: auto; min-height: 0; border-radius: 0; border: 0; }
+.sans-defilement { overflow: hidden; }
+.zoom-loin .c-titre, .zoom-loin .c-coche { display: none; }
+.zoom-loin .c-nuage-nom { font-size: 34px; }
+.c-nuage-nom { font-family: var(--police-titres); font-weight: 600; font-size: 17px; fill: var(--couleur-branche); letter-spacing: .02em; }
+.c-lien { fill: none; stroke: var(--fleche); stroke-width: 1.6; transition: opacity .2s, stroke .2s; }
+.c-voir-aussi { stroke-dasharray: 4 5; }
+.c-actif { stroke: var(--fleche-active); }
+.c-pointe { fill: var(--fleche-active); }
+.c-noeud { cursor: pointer; transition: opacity .2s; }
+.c-noeud:focus { outline: none; }
+.c-etoile { fill: var(--fond); stroke: var(--couleur-branche); stroke-width: 3; transition: r .15s; }
+.c-noeud:hover .c-etoile, .c-noeud:focus-visible .c-etoile { fill: var(--fond-carte-survol); stroke-width: 4; }
+.c-noeud.est-fait .c-etoile { fill: var(--fait); stroke: var(--fait); }
+.c-coche { fill: var(--fond); font-size: 13px; font-weight: 700; pointer-events: none; }
+.c-noeud.est-bientot .c-etoile { stroke-dasharray: 3 3; stroke-width: 2; }
+.c-titre { fill: var(--texte); font-size: 13.5px; font-weight: 500; paint-order: stroke; stroke: var(--fond); stroke-width: 4px; stroke-linejoin: round; }
+.c-noeud.est-bientot .c-titre { fill: var(--texte-doux); }
+.c-noeud.est-fait .c-titre { fill: var(--fait); }
+.c-noeud:hover .c-titre, .c-noeud:focus-visible .c-titre { fill: var(--texte); text-decoration: underline; }
+.c-depart { fill: none; stroke: var(--couleur-branche); stroke-width: 2; animation: pulsation 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.c-dernier { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 3; }
+@keyframes pulsation { 0%, 100% { opacity: .9; transform: scale(1); } 50% { opacity: .3; transform: scale(1.25); } }
+.a-un-focus .c-noeud:not(.est-lie) { opacity: .25; }
+.a-un-focus .c-lien:not(.est-lie) { opacity: .12; }
+.a-un-focus .c-lien.est-lie { stroke: var(--texte); }
+@media (prefers-reduced-motion: reduce) { .c-depart { animation: none; } }
 
 /* --- La liste --- */
 .liste { max-width: 1100px; margin: 0 auto; padding: 16px clamp(12px, 3vw, 32px) 32px; display: grid; gap: 22px; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); align-items: start; }
@@ -196,6 +202,7 @@ a.raccourci:hover { background: var(--fond-carte-survol); }
 .telechargement-detail { opacity: .7; font-size: .8em; font-weight: 400; }
 .telechargements { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .voisins { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--bordure); }
+.voisins-large { grid-column: 1 / -1; }
 .voisins-colonne { display: grid; gap: 8px; align-content: start; }
 .voisins-colonne h2 { font-size: .85rem; color: var(--texte-doux); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 2px; }
 .vide { color: var(--texte-doux); font-size: .9rem; margin: 0; }
@@ -219,6 +226,24 @@ a.raccourci:hover { background: var(--fond-carte-survol); }
 .pack-mini-entete { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pack-mini { display: grid; gap: 8px; background: var(--fond-carte); border: 1px solid var(--bordure); border-radius: var(--arrondi); padding: 12px 14px; margin-bottom: 8px; }
 .pack-mini-titre { color: var(--texte); font-weight: 600; text-decoration: none; }
+
+/* --- Toolbox --- */
+.toolbox { max-width: 900px; margin: 0 auto; padding: 24px clamp(12px, 3vw, 32px) 40px; }
+.toolbox .accroche { margin-top: 8px; }
+.outils-categorie h2 { font-size: .85rem; color: var(--texte-doux); text-transform: uppercase; letter-spacing: .06em; margin: 26px 0 10px; }
+.outils { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.outil { display: flex; align-items: center; gap: 14px; background: var(--fond-carte); border: 1px solid var(--bordure); border-radius: var(--arrondi); padding: 12px 14px; }
+.outil-image { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; flex: none; }
+.outil-corps { flex: 1; min-width: 0; display: grid; gap: 4px; }
+.outil-titre { margin: 0; font-size: 1rem; }
+.outil-details { margin: 0; color: var(--texte-doux); font-size: .85rem; }
+.outil-description { font-size: .92rem; }
+.outil-bouton { flex: none; }
+.outil-mini { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+@media (max-width: 620px) {
+  .outil { flex-wrap: wrap; }
+  .outil-bouton { width: 100%; }
+}
 
 /* --- Raretés --- */
 .rarete-commun { --couleur-rarete: var(--rarete-commun); }

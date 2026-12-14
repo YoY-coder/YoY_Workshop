@@ -83,3 +83,14 @@ test("shop : prix, lien Dropbox direct, techniques liées", () => {
   assert.ok(r.avertissements.some((x) => x.includes("inconnu")));
   assert.deepEqual(r.fichiersLocaux, [{ pack: "a", fichier: "pochette-a.jpg" }]);
 });
+
+test("liens « voir aussi » : dans les deux sens, sans doublon avec les flèches", () => {
+  const r = construireArbre([
+    { id: "a", texte: "---\ntitre: A\nbranche: X\nliens:\n  - b\n  - c\n---\n" },
+    { id: "b", texte: "---\ntitre: B\nbranche: Y\n---\n" },
+    { id: "c", texte: "---\ntitre: C\nbranche: X\nprerequis: a\n---\n" },
+  ], lireReglages(""));
+  assert.deepEqual(r.noeuds.a.voirAussi, ["b"]);
+  assert.deepEqual(r.noeuds.b.voirAussi, ["a"]);
+  assert.deepEqual(r.noeuds.c.voirAussi, []);
+});

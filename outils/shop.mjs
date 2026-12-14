@@ -45,6 +45,7 @@ export function lirePack(id, texte) {
       gratuit: prix.gratuit,
       image: image.lien,
       details: champs.contenu || champs.details || "",
+      categorie: champs.categorie || "",
       telechargement,
       gumroad,
       noeudsTexte: enListe(champs.noeuds || champs.techniques),

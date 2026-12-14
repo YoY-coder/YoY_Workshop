@@ -23,21 +23,26 @@ export function construire({ silencieux = false } = {}) {
 
   const arbre = construireArbre(fichiers, reglages);
 
-  // Le Shop : un fichier par pack dans shop/ (dossier facultatif)
-  const dossierShop = join(racine, "shop");
-  const fichiersShop = existsSync(dossierShop)
-    ? readdirSync(dossierShop)
-      .filter((f) => f.toLowerCase().endsWith(".md") && !f.startsWith("_"))
-      .sort()
-      .map((f) => ({ id: f.replace(/\.md$/i, ""), texte: readFileSync(join(dossierShop, f), "utf8") }))
-    : [];
-  const shop = construireShop(fichiersShop, arbre.noeuds);
-  arbre.avertissements.push(...shop.avertissements);
-  for (const { pack, fichier } of shop.fichiersLocaux) {
-    if (!existsSync(join(racine, "fichiers", fichier))) {
-      arbre.avertissements.push(`shop/${pack}.md : le fichier « ${fichier} » est introuvable dans le dossier fichiers/`);
+  // Le Shop (shop/) et la Toolbox (toolbox/) : un fichier par élément, dossiers facultatifs
+  const lireDossier = (nom) => {
+    const dossier = join(racine, nom);
+    const fichiers = existsSync(dossier)
+      ? readdirSync(dossier)
+        .filter((f) => f.toLowerCase().endsWith(".md") && !f.startsWith("_"))
+        .sort()
+        .map((f) => ({ id: f.replace(/\.md$/i, ""), texte: readFileSync(join(dossier, f), "utf8") }))
+      : [];
+    const r = construireShop(fichiers, arbre.noeuds);
+    arbre.avertissements.push(...r.avertissements.map((a) => a.replace(/^shop\//, `${nom}/`)));
+    for (const { pack, fichier } of r.fichiersLocaux) {
+      if (!existsSync(join(racine, "fichiers", fichier))) {
+        arbre.avertissements.push(`${nom}/${pack}.md : le fichier « ${fichier} » est introuvable dans le dossier fichiers/`);
+      }
     }
-  }
+    return r;
+  };
+  const shop = lireDossier("shop");
+  const toolbox = lireDossier("toolbox");
 
   // La roulette : un fichier par rareté dans butin/ (dossier facultatif)
   const textesButin = {};
@@ -74,10 +79,12 @@ export function construire({ silencieux = false } = {}) {
     site: {
       nom: reglages.nom, sousTitre: reglages.sousTitre, texteDemande: reglages.texteDemande, demande: reglages.demande,
       shopTitre: reglages.shopTitre, shopIntro: reglages.shopIntro,
+      toolboxTitre: reglages.toolboxTitre, toolboxIntro: reglages.toolboxIntro,
       rouletteTitre: reglages.rouletteTitre, titresDeNiveau: reglages.titresDeNiveau,
     },
     roulette: { raretes: butin.raretes, garantie: butin.garantie },
     packs: shop.packs,
+    outils: toolbox.packs,
     branches: arbre.branches,
     noeuds: arbre.noeuds,
   };
@@ -89,7 +96,7 @@ export function construire({ silencieux = false } = {}) {
 
   if (!silencieux) {
     const nb = Object.keys(arbre.noeuds).length;
-    console.log(`✔ Site fabriqué : ${nb} nœuds dans ${arbre.branches.length} branches, ${shop.packs.length} pack(s) dans le Shop, ${nbLots} lot(s) dans la roulette.`);
+    console.log(`✔ Site fabriqué : ${nb} nœuds dans ${arbre.branches.length} branches, ${shop.packs.length} pack(s) dans le Shop, ${toolbox.packs.length} outil(s) dans la Toolbox, ${nbLots} lot(s) dans la roulette.`);
     if (!reglages.demande) console.log("⚠ reglages.txt : ni formulaire_lien ni formulaire_email, le lien « Il me manque un truc » est masqué.");
     for (const a of arbre.avertissements) console.log(`⚠ ${a}`);
   }

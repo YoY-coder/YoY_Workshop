@@ -28,8 +28,8 @@ function refaire() {
 refaire();
 
 let minuterie;
-for (const d of ["shop", "butin"]) mkdirSync(join(racine, d), { recursive: true });
-for (const d of ["noeuds", "shop", "butin", "fichiers", "site"]) {
+for (const d of ["shop", "toolbox", "butin"]) mkdirSync(join(racine, d), { recursive: true });
+for (const d of ["noeuds", "shop", "toolbox", "butin", "fichiers", "site"]) {
   watch(join(racine, d), { recursive: true }, () => {
     clearTimeout(minuterie);
     minuterie = setTimeout(refaire, 200);

@@ -1,4 +1,4 @@
-# Guide : faire vivre ton arbre de compétences
+# Guide : faire vivre YoY Workshop
 
 Tout se fait **dans ton navigateur, sur GitHub**. Pas besoin d'installer quoi que ce soit.
 À chaque fois que tu enregistres une modification sur GitHub, le site en ligne se met à jour tout seul
@@ -12,6 +12,8 @@ en **une à deux minutes**.
 |---|---|
 | `noeuds/` | **Un fichier par technique.** C'est là que tu passes 95 % de ton temps. |
 | `noeuds/_modele.md` | Le modèle à copier pour créer un nœud (il n'apparaît pas sur le site). |
+| `toolbox/` | **Un fichier par outil** pour l'onglet Toolbox. |
+| `toolbox/_modele.md` | Le modèle à copier pour ajouter un outil. |
 | `shop/` | **Un fichier par pack** de samples pour l'onglet Shop. |
 | `shop/_modele.md` | Le modèle à copier pour ajouter un pack. |
 | `butin/` | **Les lots de la roulette** : un fichier texte par rareté. |
@@ -71,7 +73,7 @@ L'exercice.
 Ce que tu veux.
 ```
 
-6. **Commit changes**. Le nœud apparaît dans l'arbre, dans la bonne branche, à la bonne place.
+6. **Commit changes**. Le nœud apparaît dans la constellation, dans le nuage de sa branche.
 
 Les règles d'écriture :
 
@@ -89,23 +91,39 @@ Pense à l'enlever des prérequis des autres nœuds (sinon il est juste ignoré,
 
 ---
 
-## 3. Relier deux nœuds (les flèches)
+## 3. Relier deux nœuds : flèches et « voir aussi »
 
-Une flèche A → B veut dire « conseillé de voir A avant B ».
-Elle se règle **dans le fichier de B**, dans la liste `prerequis` :
+Sur la page d'accueil, la vue **Constellation** montre les techniques en nuages : un nuage par branche (thème).
+Rien n'impose d'ordre. On relie deux techniques seulement quand c'est utile, de deux façons.
+
+**La flèche : « conseillé de voir avant »**. À n'utiliser que si c'est vraiment nécessaire.
+Elle se règle dans le fichier de la technique qui vient **après**, dans `prerequis` :
 
 ```
 prerequis:
   - resampling
-  - vital-prise-en-main
 ```
 
-- Un prérequis par ligne, avec deux espaces, un tiret et un espace devant.
-- On écrit le **nom du fichier sans `.md`** (le plus sûr) ou le **titre exact** du nœud.
-- Un nœud peut avoir plusieurs prérequis, et dans une autre branche : la flèche traverse l'arbre.
-- Pas de prérequis : laisse juste `prerequis:` avec rien derrière.
+**Les pointillés : « voir aussi »**. Deux techniques proches, sans ordre, même dans deux thèmes différents.
+Elle se règle dans `liens`, dans **un seul** des deux fichiers (le lien marche dans les deux sens) :
 
-Les nœuds « Ensuite » d'une fiche se calculent tout seuls à partir de ça.
+```
+liens:
+  - eq-random-natif
+  - proba-generator-melodies-random
+```
+
+- Un élément par ligne, avec deux espaces, un tiret et un espace devant.
+- On écrit le **nom du fichier sans `.md`** (le plus sûr) ou le **titre exact** du nœud.
+- Rien à relier : laisse juste `prerequis:` ou `liens:` avec rien derrière.
+- J'ai mis trois liens « voir aussi » d'exemple (Randomiser un patch Vital ↔ EQ random natif ↔ Proba Generator,
+  et Resampling ↔ Monter son sample pack) : garde-les ou enlève-les.
+
+La fiche d'une technique affiche tout seul « Avant », « Ensuite » et « Voir aussi ».
+La position des étoiles sur la carte se calcule toute seule : pas besoin de la régler.
+
+**Naviguer dans la carte** : glisser pour se déplacer, molette (ou pincement à deux doigts) pour zoomer,
+boutons + − ⤢ (tout voir) ⛶ (plein écran) en haut à droite, et « Aller à » sous la carte pour sauter à un thème.
 
 ---
 
@@ -210,7 +228,34 @@ Retirer un pack : supprime son fichier (trois points `...` ▸ **Delete file**).
 
 ---
 
-## 7. La roulette : tickets, niveaux et lots à gagner
+## 7. La Toolbox : les outils pour avancer
+
+Même principe que le Shop, en plus simple : une liste d'outils gratuits rangés par catégorie.
+L'onglet **Toolbox** apparaît dès qu'il y a au moins un outil.
+
+1. Ouvre le dossier `toolbox/`, puis `_modele.md`, et copie son texte.
+2. Dans `toolbox/`, **Add file** ▸ **Create new file**, nom par exemple `rack-eq-random.md`, colle et remplis :
+
+```
+---
+titre: Rack EQ random
+categorie: Racks
+telechargement: https://www.dropbox.com/scl/fi/xxxx/eq-random.adg?rlkey=yyyy&dl=0
+contenu: Rack Ableton 12, 40 Ko
+noeuds:
+  - eq-random-natif
+---
+
+Glisse-le sur une piste, puis clique sur le dé du rack.
+```
+
+- **categorie** : le nom de la rubrique (Racks, Presets Vital, Templates…). Écris-la toujours pareil.
+- **noeuds** : facultatif, l'outil apparaît alors aussi sur la fiche de ces techniques.
+- Le nom de l'onglet et sa phrase d'accueil se changent dans `reglages.txt` (`toolbox_titre`, `toolbox_intro`).
+
+---
+
+## 8. La roulette : tickets, niveaux et lots à gagner
 
 Les élèves gagnent de l'XP et des **tickets** en avançant :
 
@@ -256,7 +301,7 @@ qui fouille le code de la page peut trouver les liens. Ne mets donc dans la roul
 
 ---
 
-## 8. Changer le nom du site, le lien « Il me manque un truc », l'ordre des branches
+## 9. Changer le nom du site, le lien « Il me manque un truc », l'ordre des branches
 
 Tout est dans `reglages.txt`, avec des explications à l'intérieur.
 
@@ -272,7 +317,7 @@ Créer un Google Form : [forms.google.com](https://forms.google.com) ▸ **Vierg
 
 ---
 
-## 9. Changer les couleurs et les polices
+## 10. Changer les couleurs et les polices
 
 Ouvre `apparence.css`. Chaque ligne est commentée : `--fond` pour le fond, `--accent` pour la couleur
 des boutons, `--branche-1` à `--branche-8` pour les couleurs des branches, etc.
@@ -280,7 +325,7 @@ Change le code couleur (par exemple `#f2b84b`), **Commit changes**, et c'est en 
 
 ---
 
-## 10. Vérifier que la mise en ligne s'est bien passée
+## 11. Vérifier que la mise en ligne s'est bien passée
 
 Onglet **Actions** de ton projet sur GitHub :
 
@@ -295,13 +340,13 @@ mise en ligne ▸ **publier** ▸ étape **Run npm run build**, avec un ⚠.
 
 ---
 
-## 11. Bon à savoir
+## 12. Bon à savoir
 
 - **La progression** (cases « je l'ai fait », « reprendre où j'en étais ») est enregistrée dans le navigateur de
   chaque participant. Elle ne te remonte pas, et elle ne suit pas d'un téléphone à un ordinateur.
   Le code est prêt pour ajouter des comptes plus tard (tout est dans `site/progression.js`).
 - **Renommer un fichier de nœud** fait perdre la case « fait » de ce nœud aux participants. Changer le titre, non.
-- Sur téléphone, le site s'ouvre en vue **Liste** ; le bouton **Arbre / Liste** permet de changer.
+- Sur téléphone, le site s'ouvre en vue **Liste** ; le bouton **Constellation / Liste** permet de changer.
 
 ---
 

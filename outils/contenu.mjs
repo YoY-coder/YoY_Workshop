@@ -204,6 +204,7 @@ export function lireNoeud(id, texte) {
     titre: champs.titre || id,
     branche: champs.branche || "Sans branche",
     prerequisTexte: enListe(champs.prerequis),
+    liensTexte: enListe(champs.liens || champs.voir_aussi),
     video: videoId ? { id: videoId, debut: debutVideo(lienVideo) } : null,
     telechargements: enListe(champs.telechargements).map(lireTelechargement),
     tip: enHtml(sections.tip),
@@ -246,6 +247,24 @@ export function construireArbre(fichiers, reglages) {
       else if (!n.prerequis.includes(cible)) n.prerequis.push(cible);
     }
     delete n.prerequisTexte;
+  }
+
+  // Liens « voir aussi » : sans ordre, dans les deux sens
+  const voirAussi = new Map(noeuds.map((n) => [n.id, new Set()]));
+  for (const n of noeuds) {
+    for (const l of n.liensTexte) {
+      const cible = parCle.get(normaliser(l.replace(/\.md$/i, "")));
+      if (!cible) avertissements.push(`${n.id}.md : le lien « ${l} » ne correspond à aucun nœud (ignoré)`);
+      else if (cible !== n.id) {
+        voirAussi.get(n.id).add(cible);
+        voirAussi.get(cible).add(n.id);
+      }
+    }
+    delete n.liensTexte;
+  }
+  for (const n of noeuds) {
+    // Une paire déjà reliée par une flèche n'a pas besoin d'un lien en plus
+    n.voirAussi = [...voirAussi.get(n.id)].filter((id) => !n.prerequis.includes(id) && !noeuds.find((x) => x.id === id).prerequis.includes(n.id));
   }
 
   // Boucles (A avant B avant A) : on coupe la flèche qui ferme la boucle
@@ -330,6 +349,8 @@ export function lireReglages(texte) {
     sousTitre: champs.sous_titre || "",
     texteDemande: champs.texte_du_lien || "Il me manque un truc",
     shopTitre: champs.shop_titre || "Shop",
+    toolboxTitre: champs.toolbox_titre || "Toolbox",
+    toolboxIntro: champs.toolbox_intro || "",
     rouletteTitre: champs.roulette_titre || "Roulette",
     titresDeNiveau: enListe(champs.titres_de_niveau),
     garantie: parseInt(champs.garantie_tous_les, 10),

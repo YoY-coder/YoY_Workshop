@@ -36,8 +36,8 @@
   function vueParDefaut() {
     var choisie = null;
     try { choisie = localStorage.getItem(CLE_VUE); } catch (e) { /* rien */ }
-    if (choisie === "arbre" || choisie === "liste") return choisie;
-    return window.matchMedia("(max-width: 760px)").matches ? "liste" : "arbre";
+    if (choisie === "carte" || choisie === "liste") return choisie;
+    return window.matchMedia("(max-width: 760px)").matches ? "liste" : "carte";
   }
   function choisirVue(v) {
     try { localStorage.setItem(CLE_VUE, v); } catch (e) { /* rien */ }
@@ -142,17 +142,18 @@
 
     html += '<div class="barre-vue"><h1 class="titre-section">Les techniques</h1>' +
       '<div class="bascule" role="group" aria-label="Affichage">' +
-      '<button type="button" data-vue="arbre" aria-pressed="' + (vue === "arbre") + '">Arbre</button>' +
+      '<button type="button" data-vue="carte" aria-pressed="' + (vue === "carte") + '">Constellation</button>' +
       '<button type="button" data-vue="liste" aria-pressed="' + (vue === "liste") + '">Liste</button></div></div>';
     html += '<p class="legende"><span class="legende-item"><span class="pastille pastille-fait"></span>fait</span>' +
       '<span class="legende-item"><span class="pastille pastille-bientot"></span>bientôt</span>' +
       '<span class="legende-item"><span class="fleche-legende">→</span>conseillé de voir avant</span>' +
+      '<span class="legende-item"><span class="fleche-legende">┄</span>voir aussi</span>' +
       '<span class="legende-item legende-compte">' + nbFaits + " / " + tousLesIds.length + " faites</span></p>";
     html += "</section>";
-    html += vue === "arbre" ? '<section class="zone-arbre" id="zone-arbre"></section>' : vueListe();
+    html += vue === "carte" ? '<section class="zone-arbre" id="zone-arbre"></section>' : vueListe();
 
     main.innerHTML = html;
-    if (vue === "arbre") dessinerArbre(document.getElementById("zone-arbre"), dernier);
+    if (vue === "carte") window.Constellation.dessiner(document.getElementById("zone-arbre"), D, P, { depart: depart, dernier: dernier });
     document.title = D.site.nom;
   }
 
@@ -174,71 +175,12 @@
   }
 
   // ------------------------------------------------------------------
-  // L'arbre : une ligne par branche, les colonnes suivent les prérequis
-  // ------------------------------------------------------------------
-  function dessinerArbre(zone, dernier) {
-    var L = 158, H = 70, EX = 36, EY = 12, TITRE = 34, MARGE = 20, ENTRE = 26;
-    var pos = {};
-    var y = MARGE;
-    var largeur = 0;
-    var blocs = "";
-    var etiquettes = "";
-
-    D.branches.forEach(function (b) {
-      var lignes = {};
-      var hauteur = 1;
-      b.noeuds.forEach(function (id) {
-        var niv = D.noeuds[id].niveau;
-        lignes[niv] = (lignes[niv] || 0) + 1;
-        hauteur = Math.max(hauteur, lignes[niv]);
-      });
-      etiquettes += '<div class="arbre-branche" style="top:' + y + "px;left:" + MARGE + "px;--couleur-branche: var(--branche-" + b.couleur + ')">' +
-        echapper(b.nom) + (b.depart ? ' <span class="etiquette etiquette-depart">point de départ</span>' : "") + "</div>";
-      var rang = {};
-      b.noeuds.forEach(function (id) {
-        var niv = D.noeuds[id].niveau;
-        rang[niv] = rang[niv] || 0;
-        var x = MARGE + niv * (L + EX);
-        var yy = y + TITRE + rang[niv] * (H + EY);
-        rang[niv]++;
-        pos[id] = { x: x, y: yy };
-        largeur = Math.max(largeur, x + L + MARGE);
-        var n = D.noeuds[id];
-        var classes = "noeud" + (P.estFait(id) ? " est-fait" : "") + (n.bientot ? " est-bientot" : "") + (id === depart ? " est-depart" : "") + (id === dernier ? " est-dernier" : "");
-        blocs += '<a class="' + classes + '" href="' + lienNoeud(id) + '" style="left:' + x + "px;top:" + yy + "px;width:" + L + "px;height:" + H + "px;--couleur-branche: var(--branche-" + b.couleur + ')">' +
-          '<span class="noeud-titre">' + echapper(n.titre) + "</span>" +
-          '<span class="noeud-etat">' + (P.estFait(id) ? "✓ fait" : n.bientot ? "bientôt" : id === depart ? "★ commencer ici" : "") + "</span></a>";
-      });
-      y += TITRE + hauteur * (H + EY) - EY + ENTRE;
-    });
-    var hauteurTotale = y - ENTRE + MARGE;
-
-    var fleches = "";
-    tousLesIds.forEach(function (id) {
-      D.noeuds[id].prerequis.forEach(function (p) {
-        var a = pos[p], c = pos[id];
-        if (!a || !c) return;
-        var x1 = a.x + L, y1 = a.y + H / 2, x2 = c.x - 7, y2 = c.y + H / 2;
-        var dx = Math.max(24, (x2 - x1) / 2);
-        var active = P.estFait(p);
-        fleches += '<path class="fleche' + (active ? " fleche-active" : "") + '" d="M' + x1 + "," + y1 + " C" + (x1 + dx) + "," + y1 + " " + (x2 - dx) + "," + y2 + " " + x2 + "," + y2 + '" marker-end="url(#pointe' + (active ? "-active" : "") + ')"/>';
-      });
-    });
-
-    zone.innerHTML = '<div class="arbre" style="width:' + largeur + "px;height:" + hauteurTotale + 'px">' +
-      '<svg class="arbre-fleches" width="' + largeur + '" height="' + hauteurTotale + '" aria-hidden="true"><defs>' +
-      '<marker id="pointe" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="pointe"/></marker>' +
-      '<marker id="pointe-active" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="pointe pointe-active"/></marker>' +
-      "</defs>" + fleches + "</svg>" + etiquettes + blocs + "</div>";
-  }
-
-  // ------------------------------------------------------------------
   // La fiche d'un nœud
   // ------------------------------------------------------------------
   function pageFiche(id) {
     var n = D.noeuds[id];
     if (!n) {
-      main.innerHTML = '<section class="fiche"><h1>Fiche introuvable</h1><p>Ce nœud n’existe pas (ou plus). <a href="#/">Retour à l’arbre</a></p></section>';
+      main.innerHTML = '<section class="fiche"><h1>Fiche introuvable</h1><p>Ce nœud n’existe pas (ou plus). <a href="#/">Retour aux techniques</a></p></section>';
       return;
     }
     var b = brancheDe(id);
@@ -246,7 +188,7 @@
     var manquants = n.prerequis.filter(function (p) { return !P.estFait(p); });
 
     var html = '<article class="fiche" style="--couleur-branche: var(--branche-' + b.couleur + ')">';
-    html += '<nav class="fiche-nav"><a href="#/">← L’arbre</a><span class="fiche-branche">' + echapper(b.nom) + "</span></nav>";
+    html += '<nav class="fiche-nav"><a href="#/">← Toutes les techniques</a><span class="fiche-branche">' + echapper(b.nom) + "</span></nav>";
     html += '<h1 class="fiche-titre">' + echapper(n.titre) + (n.bientot ? ' <span class="etiquette">bientôt</span>' : "") + "</h1>";
 
     if (manquants.length) {
@@ -281,6 +223,12 @@
         '<label class="case-fait case-exercice' + (exo ? " est-fait" : "") + '"><input type="checkbox" id="case-exercice"' + (exo ? " checked" : "") + "> <span>J’ai fait l’exercice</span></label></section>";
     }
     if (n.texte) html += '<section class="bloc"><div class="texte">' + n.texte + "</div></section>";
+    var outilsLies = outilsDuNoeud(id);
+    if (outilsLies.length) {
+      html += '<section class="bloc"><h2>Dans la ' + echapper(D.site.toolboxTitre) + '</h2><ul class="telechargements">' + outilsLies.map(function (o) {
+        return '<li class="outil-mini"><a href="#/toolbox" class="pack-mini-titre">' + echapper(o.titre) + "</a> " + boutonOutil(o) + "</li>";
+      }).join("") + "</ul></section>";
+    }
     var lies = packsDuNoeud(id);
     if (lies.length) {
       html += '<section class="bloc"><h2>Dans le ' + echapper(D.site.shopTitre) + "</h2>" + lies.map(function (p) {
@@ -291,6 +239,9 @@
     html += '<div class="voisins">';
     html += '<section class="voisins-colonne"><h2>Avant</h2>' + (n.prerequis.length ? n.prerequis.map(function (p) { return puce(p, D.noeuds[p].brancheId !== n.brancheId); }).join("") : '<p class="vide">Aucun prérequis : on peut commencer par ici.</p>') + "</section>";
     html += '<section class="voisins-colonne"><h2>Ensuite</h2>' + (n.suivants.length ? n.suivants.map(function (s) { return puce(s, D.noeuds[s].brancheId !== n.brancheId); }).join("") : '<p class="vide">Pas de suite pour l’instant.</p>') + "</section>";
+    if (n.voirAussi.length) {
+      html += '<section class="voisins-colonne voisins-large"><h2>Voir aussi</h2>' + n.voirAussi.map(function (v) { return puce(v, D.noeuds[v].brancheId !== n.brancheId); }).join("") + "</section>";
+    }
     html += "</div>";
 
     html += '<div class="fiche-bas"><button type="button" class="bouton bouton-discret" data-hasard="tous">🎲 Une autre au hasard</button>';
@@ -352,6 +303,50 @@
     document.title = D.site.shopTitre + " · " + D.site.nom;
   }
 
+  // ------------------------------------------------------------------
+  // La Toolbox : un fichier par outil dans le dossier toolbox/, rangés par catégorie
+  // ------------------------------------------------------------------
+  var outils = D.outils || [];
+
+  function boutonOutil(o) {
+    if (!o.telechargement) return o.gumroad ? '<a class="bouton bouton-discret" href="' + echapper(o.gumroad) + '" target="_blank" rel="noopener">Voir ↗</a>' : "";
+    var t = o.telechargement;
+    var attributs = t.local ? " download" : t.direct ? "" : ' target="_blank" rel="noopener"';
+    return '<a class="bouton bouton-discret" href="' + echapper(t.lien) + '"' + attributs + ">⬇ Télécharger" +
+      (t.dossier ? ' <span class="telechargement-detail">(.zip)</span>' : "") + (t.direct ? "" : " ↗") + "</a>";
+  }
+
+  function pageToolbox() {
+    var html = '<section class="toolbox"><h1 class="titre-section">' + echapper(D.site.toolboxTitre) + "</h1>";
+    if (D.site.toolboxIntro) html += '<p class="accroche">' + echapper(D.site.toolboxIntro) + "</p>";
+    var categories = [];
+    outils.forEach(function (o) {
+      var c = o.categorie || "Divers";
+      if (categories.indexOf(c) === -1) categories.push(c);
+    });
+    if (categories.length > 1 && categories.indexOf("Divers") !== -1) categories = categories.filter(function (c) { return c !== "Divers"; }).concat("Divers");
+    categories.forEach(function (c) {
+      html += '<section class="outils-categorie">' + (categories.length > 1 ? "<h2>" + echapper(c) + "</h2>" : "") + '<ul class="outils">';
+      outils.filter(function (o) { return (o.categorie || "Divers") === c; }).forEach(function (o) {
+        html += '<li class="outil" id="outil-' + echapper(o.id) + '">' +
+          (o.image ? '<img class="outil-image" src="' + echapper(o.image) + '" alt="" loading="lazy">' : "") +
+          '<div class="outil-corps"><h3 class="outil-titre">' + echapper(o.titre) + "</h3>" +
+          (o.details ? '<p class="outil-details">' + echapper(o.details) + "</p>" : "") +
+          (o.description ? '<div class="texte outil-description">' + o.description + "</div>" : "") +
+          (o.noeuds.length ? '<p class="pack-noeuds">Sert pour : ' + o.noeuds.map(function (id) { return '<a href="' + lienNoeud(id) + '">' + echapper(D.noeuds[id].titre) + "</a>"; }).join(", ") + "</p>" : "") +
+          '</div><div class="outil-bouton">' + boutonOutil(o) + "</div></li>";
+      });
+      html += "</ul></section>";
+    });
+    html += "</section>";
+    main.innerHTML = html;
+    document.title = D.site.toolboxTitre + " · " + D.site.nom;
+  }
+
+  function outilsDuNoeud(id) {
+    return outils.filter(function (o) { return o.noeuds.indexOf(id) !== -1; });
+  }
+
   function packsDuNoeud(id) {
     return packs.filter(function (p) { return p.noeuds.indexOf(id) !== -1; });
   }
@@ -368,19 +363,22 @@
   function afficher() {
     var id = idCourant();
     var estShop = /^#\/shop\/?$/.test(location.hash);
+    var estToolbox = /^#\/toolbox\/?$/.test(location.hash);
     var estRoulette = /^#\/roulette\/?$/.test(location.hash) && R.existe();
-    var cle = id ? "n:" + id : estShop ? "shop" : estRoulette ? "roulette" : "accueil";
+    var cle = id ? "n:" + id : estShop ? "shop" : estToolbox ? "toolbox" : estRoulette ? "roulette" : "accueil";
     var memePage = cle === pageAffichee;
     var defilement = window.scrollY;
     var zone = document.getElementById("zone-arbre");
     var defilementArbre = zone ? zone.scrollLeft : 0;
     if (id) pageFiche(id);
     else if (estShop) pageShop();
+    else if (estToolbox) pageToolbox();
     else if (estRoulette) R.afficher(main);
     else pageAccueil();
     document.getElementById("onglet-shop").classList.toggle("est-actif", estShop);
     document.getElementById("onglet-roulette").classList.toggle("est-actif", estRoulette);
-    document.getElementById("onglet-arbre").classList.toggle("est-actif", !estShop && !estRoulette);
+    document.getElementById("onglet-toolbox").classList.toggle("est-actif", estToolbox);
+    document.getElementById("onglet-arbre").classList.toggle("est-actif", !estShop && !estRoulette && !estToolbox);
     compteur();
     if (memePage) {
       window.scrollTo(0, defilement);
@@ -408,6 +406,12 @@
   if (packs.length) {
     ongletShop.textContent = D.site.shopTitre;
     ongletShop.hidden = false;
+    document.getElementById("onglet-arbre").hidden = false;
+  }
+  var ongletToolbox = document.getElementById("onglet-toolbox");
+  if (outils.length) {
+    ongletToolbox.textContent = D.site.toolboxTitre;
+    ongletToolbox.hidden = false;
     document.getElementById("onglet-arbre").hidden = false;
   }
   var ongletRoulette = document.getElementById("onglet-roulette");
