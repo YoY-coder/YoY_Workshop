@@ -264,6 +264,7 @@ a.raccourci:hover { background: var(--fond-carte-survol); }
 .rarete-melodique { --couleur-rarete: var(--rarete-melodique); }
 .rarete-voix { --couleur-rarete: var(--rarete-voix); }
 .rarete-drums { --couleur-rarete: var(--rarete-drums); }
+.rarete-basse { --couleur-rarete: var(--rarete-basse); }
 .rarete-epique { --couleur-rarete: var(--rarete-epique); }
 .rarete-legendaire { --couleur-rarete: var(--rarete-legendaire); }
 

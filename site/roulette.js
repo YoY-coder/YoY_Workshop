@@ -35,7 +35,7 @@
   }
 
   /** Familles spéciales : un symbole à elles, un « Bravo ! » quand on en gagne une */
-  var SPECIALES = { melodique: "♫", voix: "∿", drums: "◉" };
+  var SPECIALES = { melodique: "♫", voix: "∿", drums: "◉", basse: "▼" };
   function classeRarete(r) { return "rarete-" + r.id + (SPECIALES[r.id] ? " est-speciale" : ""); }
 
   /** Bouton « Écouter » : aperçu du son, lu directement depuis Dropbox */
@@ -131,9 +131,15 @@
       '<div id="zone-resultat">' + (dernierGain ? blocResultat(dernierGain) : "") + "</div>";
     if (toutGagne) html += '<p class="machine-info">Tu as déjà tout gagné ! De nouveaux lots arrivent bientôt.</p>';
     else if (s.tickets < 1) html += '<p class="machine-info">Plus de ticket pour l’instant. Avance dans l’arbre pour en gagner.</p>';
-    html += '<p class="chances">Chances : ' + raretes().filter(function (r) { return r.lots.length; }).map(function (r) {
-      return '<span class="rarete-' + r.id + '">' + echapper(r.nom) + " " + r.chance + " %</span>";
-    }).join(" · ") + " · au moins un " + echapper((raretes()[1] || {}).nom || "") + " ou mieux tous les " + D.roulette.garantie + " tirages</p>";
+    // Chances réelles : seulement les familles qui ont des lots, ramenées sur 100
+    var actives = raretes().filter(function (r) { return r.lots.length; });
+    var totalChances = actives.reduce(function (t, r) { return t + r.chance; }, 0) || 1;
+    var premiere = raretes()[0];
+    html += '<p class="chances">Chances : ' + actives.map(function (r) {
+      var pc = (100 * r.chance) / totalChances;
+      return '<span class="rarete-' + r.id + '">' + echapper(r.nom) + " " + (pc >= 10 || pc === Math.round(pc) ? Math.round(pc) : pc.toFixed(1)) + " %</span>";
+    }).join(" · ") +
+      (premiere && premiere.lots.length && actives.length > 1 ? " · au moins un lot plus rare que « " + echapper(premiere.nom) + " » tous les " + D.roulette.garantie + " tirages" : "") + "</p>";
     html += "</div>";
 
     // Comment gagner

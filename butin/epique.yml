@@ -1,6 +1,2 @@
 # Lots « epique » de la roulette : le plus simple est de les modifier dans l'espace admin (onglet Roulette).
-lots:
-  - nom: "(exemple) Mini-pack : 20 ID gems"
-    lien: https://www.dropbox.com/scl/fo/exemple21/mini-pack?rlkey=exemple&dl=0
-  - nom: (exemple) Pack de racks d'effets
-    lien: https://www.dropbox.com/scl/fo/exemple22/racks?rlkey=exemple&dl=0
+lots: []

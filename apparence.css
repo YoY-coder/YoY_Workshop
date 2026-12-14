@@ -59,6 +59,7 @@
   --rarete-melodique: #3dff8f; /* IDGem mélodique : vert vif */
   --rarete-voix: #7fd8ff;      /* IDGem voix : bleu clair */
   --rarete-drums: #ffe14d;     /* IDGem drums et percs : jaune */
+  --rarete-basse: #3d64ff;     /* IDGem basse : bleu foncé (assez lumineux pour ressortir sur le noir) */
   --rarete-epique: #ff4fb0;
   --rarete-legendaire: #ff5b1f;
   --barre-xp: #ff5b1f;        /* la barre d'XP */

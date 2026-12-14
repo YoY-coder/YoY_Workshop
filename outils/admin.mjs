@@ -138,6 +138,7 @@ export function configAdmin({ depot, branches }) {
           { name: "melodique", label: "IDGems mélodiques (en vert)", file: "butin/melodique.yml", fields: [lot] },
           { name: "voix", label: "IDGems voix (en bleu clair)", file: "butin/voix.yml", fields: [lot] },
           { name: "drums", label: "IDGems drums et percs (en jaune)", file: "butin/drums.yml", fields: [lot] },
+          { name: "basse", label: "IDGems basse (en bleu foncé)", file: "butin/basse.yml", fields: [lot] },
           { name: "epique", label: "Lots épiques", file: "butin/epique.yml", fields: [lot] },
           { name: "legendaire", label: "Lots légendaires", file: "butin/legendaire.yml", fields: [lot] },
         ],
@@ -162,7 +163,7 @@ export function configAdmin({ depot, branches }) {
             { name: "shop_intro", label: "Phrase d'accueil du Shop", widget: "text", required: false },
             { name: "roulette_titre", label: "Nom de l'onglet Roulette", widget: "string", required: false },
             { name: "raretes", label: "Raretés de la roulette", widget: "object", fields: [
-              rarete("commun", "Commun"), rarete("rare", "Rare"), rarete("melodique", "IDGem mélodique"), rarete("voix", "IDGem voix"), rarete("drums", "IDGem drums"), rarete("epique", "Épique"), rarete("legendaire", "Légendaire"),
+              rarete("commun", "Commun"), rarete("rare", "Rare"), rarete("melodique", "IDGem mélodique"), rarete("voix", "IDGem voix"), rarete("drums", "IDGem drums"), rarete("basse", "IDGem basse"), rarete("epique", "Épique"), rarete("legendaire", "Légendaire"),
             ] },
             { name: "garantie_tous_les", label: "Filet de sécurité : un lot Rare ou mieux tous les N tirages", widget: "number", value_type: "int", min: 2 },
             { name: "titres_de_niveau", label: "Titres de niveau", label_singular: "titre", widget: "list", field: { name: "titre", label: "Titre", widget: "string" }, hint: "Dans l'ordre. Le dernier reste pour tous les niveaux suivants." },

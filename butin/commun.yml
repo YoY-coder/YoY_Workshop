@@ -1,14 +1,2 @@
 # Lots « commun » de la roulette : le plus simple est de les modifier dans l'espace admin (onglet Roulette).
-lots:
-  - nom: "(exemple) ID gem #01 : nappe granuleuse"
-    lien: https://www.dropbox.com/scl/fi/exemple01/id-gem-01.wav?rlkey=exemple&dl=0
-  - nom: "(exemple) ID gem #02 : texture métallique"
-    lien: https://www.dropbox.com/scl/fi/exemple02/id-gem-02.wav?rlkey=exemple&dl=0
-  - nom: "(exemple) ID gem #03 : souffle filtré"
-    lien: https://www.dropbox.com/scl/fi/exemple03/id-gem-03.wav?rlkey=exemple&dl=0
-  - nom: "(exemple) One-shot : kick sale"
-    lien: https://www.dropbox.com/scl/fi/exemple04/kick-sale.wav?rlkey=exemple&dl=0
-  - nom: "(exemple) One-shot : clap granuleux"
-    lien: https://www.dropbox.com/scl/fi/exemple05/clap.wav?rlkey=exemple&dl=0
-  - nom: "(exemple) One-shot : impact sourd"
-    lien: https://www.dropbox.com/scl/fi/exemple06/impact.wav?rlkey=exemple&dl=0
+lots: []
