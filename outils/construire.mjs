@@ -120,6 +120,12 @@ export function construire({ silencieux = false } = {}) {
   const echapper = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const index = readFileSync(join(dist, "index.html"), "utf8").replace(/__NOM_DU_SITE__/g, echapper(reglages.nom));
   writeFileSync(join(dist, "index.html"), index);
+  // La Toolbox seule, à partager : adresse-du-site/toolbox/ (même page, sans le menu ni le reste du site)
+  mkdirSync(join(dist, "toolbox"), { recursive: true });
+  writeFileSync(join(dist, "toolbox", "index.html"), index
+    .replace("<head>", '<head>\n  <base href="../">')
+    .replace('<script src="donnees.js">', '<script>window.PAGE_SEULE = "toolbox";</script>\n  <script src="donnees.js">')
+    .replace(/<title>[^<]*<\/title>/, `<title>${echapper(reglages.toolboxTitre)} · ${echapper(reglages.nom)}</title>`));
   ecrireAdmin(dist, { branches: arbre.branches.map((b) => b.nom) });
 
   if (!silencieux) {

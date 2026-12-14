@@ -7,6 +7,8 @@
   "use strict";
 
   var D = window.ARBRE;
+  // Page seule (ex. la Toolbox partagée à part) : pas de menu, pas d'accès au reste du site
+  var SEULE = window.PAGE_SEULE || null;
   var P = window.Progression;
   var J = window.Jeu;
   var R = window.PageRoulette;
@@ -333,7 +335,7 @@
           '<div class="outil-corps"><h3 class="outil-titre">' + echapper(o.titre) + "</h3>" +
           (o.details ? '<p class="outil-details">' + echapper(o.details) + "</p>" : "") +
           (o.description ? '<div class="texte outil-description">' + o.description + "</div>" : "") +
-          (o.noeuds.length ? '<p class="pack-noeuds">Sert pour : ' + o.noeuds.map(function (id) { return '<a href="' + lienNoeud(id) + '">' + echapper(D.noeuds[id].titre) + "</a>"; }).join(", ") + "</p>" : "") +
+          (o.noeuds.length && !SEULE ? '<p class="pack-noeuds">Sert pour : ' + o.noeuds.map(function (id) { return '<a href="' + lienNoeud(id) + '">' + echapper(D.noeuds[id].titre) + "</a>"; }).join(", ") + "</p>" : "") +
           '</div><div class="outil-bouton">' + boutonOutil(o) + "</div></li>";
       });
       html += "</ul></section>";
@@ -369,6 +371,7 @@
 
   var pageAffichee = null;
   function afficher() {
+    if (SEULE === "toolbox") { pageToolbox(); return; }
     var id = idCourant();
     var estShop = /^#\/shop\/?$/.test(location.hash);
     var estToolbox = /^#\/toolbox\/?$/.test(location.hash);
@@ -455,6 +458,17 @@
     demande.href = D.site.demande;
     demande.textContent = D.site.texteDemande;
     demande.hidden = false;
+  }
+
+  if (SEULE) {
+    document.body.classList.add("page-seule");
+    var lienNom = document.querySelector(".entete-nom");
+    var nomFixe = document.createElement("span");
+    nomFixe.className = lienNom.className;
+    nomFixe.innerHTML = lienNom.innerHTML;
+    lienNom.replaceWith(nomFixe);
+    var evitement = document.querySelector(".evitement");
+    if (evitement) evitement.remove();
   }
 
   window.addEventListener("hashchange", afficher);

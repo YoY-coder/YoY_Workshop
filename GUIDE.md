@@ -182,6 +182,10 @@ Admin ▸ **Toolbox** ▸ **Nouveau**, remplis, **Enregistrer**.
 - **Techniques liées** : facultatif, l'outil apparaît alors aussi sur la fiche de ces techniques.
 - Le nom de l'onglet et sa phrase d'accueil se changent dans **Réglages**.
 
+**Partager la Toolbox seule** : donne l'adresse **https://yoy-coder.github.io/YoY_Workshop/toolbox/**.
+La personne voit uniquement la Toolbox : pas de menu, pas de lien vers les techniques, la roulette ou le reste.
+⚠ Ce n'est pas un accès protégé : quelqu'un de curieux qui efface `toolbox/` dans l'adresse tombe sur le site complet.
+
 ---
 
 ## 8. La roulette : tickets, niveaux et lots à gagner
