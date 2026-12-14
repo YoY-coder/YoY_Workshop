@@ -404,7 +404,7 @@ export function lireReglages(texte) {
     rouletteTitre: champs.roulette_titre || "Roulette",
     titresDeNiveau: enListe(champs.titres_de_niveau),
     garantie: parseInt(champs.garantie_tous_les, 10),
-    raretes: Object.fromEntries(["commun", "rare", "epique", "legendaire"].map((id) => {
+    raretes: Object.fromEntries(["commun", "rare", "melodique", "epique", "legendaire"].map((id) => {
       // Forme admin : raretes: { commun: { nom, chance } } ; forme texte : commun: Commun | 60
       const objet = champs.raretes && typeof champs.raretes === "object" ? champs.raretes[id] : null;
       const [nom, chance] = objet ? [String(objet.nom ?? ""), String(objet.chance ?? "")] : String(champs[id] || "").split("|").map((x) => x.trim());

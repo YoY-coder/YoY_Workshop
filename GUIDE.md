@@ -211,6 +211,9 @@ Admin ▸ **Roulette** ▸ choisis la rareté (Commun, Rare, Épique, Légendair
 - **Nom** : ce que l'élève découvre en gagnant (« ID gem #12 : drone qui craque ») ;
 - **Lien** : le lien de partage Dropbox, collé tel quel (fichier ou dossier, comme pour les téléchargements).
 
+- **IDGems mélodiques** : une famille à part, en **vert**, entre Rare et Épique (13 % de chances). Quand un élève
+  en gagne une, un grand « Bravo ! » vert s'affiche. Pour un fichier son (.wav, .mp3…), un bouton **▶ Écouter**
+  permet d'en écouter un aperçu, directement depuis Dropbox, sans le télécharger.
 - **⚠ Les lots actuels sont des exemples avec de faux liens** (ils commencent par « (exemple) ») : supprime-les
   et mets les tiens.
 - **Ne change pas le lien d'un lot** une fois en ligne : c'est lui qui sert à reconnaître le lot dans les collections.

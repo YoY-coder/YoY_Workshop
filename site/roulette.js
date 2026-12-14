@@ -34,9 +34,45 @@
       (lot.dossier ? ' <span class="telechargement-detail">(.zip)</span>' : "") + (lot.direct ? "" : " ↗") + "</a>";
   }
 
+  /** Bouton « Écouter » : aperçu du son, lu directement depuis Dropbox */
+  function boutonEcoute(lot) {
+    if (!lot.ecoute) return "";
+    return '<button type="button" class="bouton ecoute" data-ecoute="' + echapper(lot.ecoute) + '" aria-pressed="false">' +
+      '<span class="ecoute-icone" aria-hidden="true">▶</span><span class="ecoute-barres" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>' +
+      '<span class="ecoute-texte">Écouter</span></button>';
+  }
+
+  var lecteur = null, boutonActif = null;
+  function arreterEcoute() {
+    if (lecteur) lecteur.pause();
+    if (boutonActif) { boutonActif.classList.remove("est-en-lecture", "est-en-chargement"); boutonActif.setAttribute("aria-pressed", "false"); boutonActif.querySelector(".ecoute-texte").textContent = "Écouter"; }
+    boutonActif = null;
+  }
+  document.addEventListener("click", function (ev) {
+    var b = ev.target.closest("[data-ecoute]");
+    if (!b) return;
+    if (b === boutonActif) { arreterEcoute(); return; }
+    arreterEcoute();
+    if (!lecteur) {
+      lecteur = new Audio();
+      lecteur.preload = "none";
+      lecteur.addEventListener("playing", function () { if (boutonActif) { boutonActif.classList.remove("est-en-chargement"); boutonActif.classList.add("est-en-lecture"); } });
+      lecteur.addEventListener("ended", arreterEcoute);
+      lecteur.addEventListener("error", function () { if (boutonActif) { var t = boutonActif; arreterEcoute(); t.querySelector(".ecoute-texte").textContent = "Aperçu indisponible"; } });
+    }
+    boutonActif = b;
+    b.classList.add("est-en-chargement");
+    b.setAttribute("aria-pressed", "true");
+    b.querySelector(".ecoute-texte").textContent = "Stop";
+    lecteur.src = b.getAttribute("data-ecoute");
+    var p = lecteur.play();
+    if (p && p.catch) p.catch(function () {});
+  });
+  window.addEventListener("hashchange", arreterEcoute);
+
   /** Une carte de la bande qui défile : on ne voit que la rareté (suspense) */
   function carte(rarete) {
-    return '<div class="carte-lot rarete-' + rarete.id + '"><span class="carte-symbole" aria-hidden="true">◆</span><span class="carte-nom">' + echapper(rarete.nom) + "</span></div>";
+    return '<div class="carte-lot rarete-' + rarete.id + '"><span class="carte-symbole" aria-hidden="true">' + (rarete.id === "melodique" ? "♫" : "◆") + '</span><span class="carte-nom">' + echapper(rarete.nom) + "</span></div>";
   }
 
   function rareteAuHasard() {
@@ -57,10 +93,13 @@
   }
 
   function blocResultat(gain) {
+    var melo = gain.rarete.id === "melodique";
     return '<div class="resultat rarete-' + gain.rarete.id + '" role="status">' +
+      (melo ? '<span class="resultat-bravo">✦ Bravo ! ✦</span>' : "") +
       '<span class="resultat-rarete">' + echapper(gain.rarete.nom) + "</span>" +
       '<strong class="resultat-nom">' + echapper(gain.lot.nom) + "</strong>" +
-      '<span class="resultat-detail">Ajouté à ta collection</span>' + boutonLot(gain.lot) + "</div>";
+      '<span class="resultat-detail">Ajouté à ta collection</span>' +
+      '<span class="resultat-boutons">' + boutonEcoute(gain.lot) + boutonLot(gain.lot) + "</span></div>";
   }
 
   function ligneGain(quoi, gain) {
@@ -111,7 +150,7 @@
       html += '<section class="collection-rarete rarete-' + r.id + '"><h3>' + echapper(r.nom) + ' <span class="collection-compte">' + miens.length + " / " + r.lots.length + "</span></h3>";
       if (miens.length) {
         html += "<ul>" + miens.map(function (l) {
-          return '<li><span class="collection-nom">' + echapper(l.nom) + "</span>" + boutonLot(l) + "</li>";
+          return '<li><span class="collection-nom">' + echapper(l.nom) + '</span><span class="resultat-boutons">' + boutonEcoute(l) + boutonLot(l) + "</span></li>";
         }).join("") + "</ul>";
       }
       if (r.lots.length > miens.length) html += '<p class="collection-mystere">' + (r.lots.length - miens.length) + " à découvrir</p>";
@@ -119,6 +158,7 @@
     });
     html += "</div></section>";
 
+    arreterEcoute();
     main.innerHTML = html;
     document.title = D.site.rouletteTitre + " · " + D.site.nom;
     document.getElementById("bouton-tirer").addEventListener("click", function () { lancer(main); });

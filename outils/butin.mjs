@@ -4,10 +4,11 @@
 
 import { lienDirect } from "./contenu.mjs";
 
-/** Les quatre raretés, de la plus courante à la plus rare. Le nom du fichier est fixe. */
+/** Les raretés, de la plus courante à la plus rare (« IDGem mélodique » : une famille à part, en vert). Le nom du fichier est fixe. */
 export const RARETES = [
   { id: "commun", nom: "Commun", chance: 60 },
   { id: "rare", nom: "Rare", chance: 28 },
+  { id: "melodique", nom: "IDGem mélodique", chance: 13 },
   { id: "epique", nom: "Épique", chance: 10 },
   { id: "legendaire", nom: "Légendaire", chance: 2 },
 ];
@@ -17,6 +18,16 @@ export function idLot(lien) {
   let h = 5381;
   for (const c of String(lien).trim()) h = ((h * 33) ^ c.codePointAt(0)) >>> 0;
   return h.toString(36);
+}
+
+/** Lien d'écoute d'un fichier audio (aperçu dans la page), ou null si ce n'est pas un son */
+export function lienEcoute(lien) {
+  let u;
+  try { u = new URL(lien, "https://local.invalid/"); } catch { return null; }
+  if (!/\.(wav|mp3|ogg|flac|aiff?|m4a)$/i.test(decodeURIComponent(u.pathname))) return null;
+  if (u.hostname === "local.invalid") return lien;
+  if (/(^|\.)dropbox\.com$/i.test(u.hostname)) { u.searchParams.delete("dl"); u.searchParams.set("raw", "1"); }
+  return u.toString();
 }
 
 /** Une ligne « Nom | lien » -> lot (ou null pour une ligne vide ou un commentaire) */
@@ -34,10 +45,11 @@ export function lireLigneLot(ligne) {
       nom: nom || local.split("/").pop(),
       lien: `fichiers/${local.split("/").map(encodeURIComponent).join("/")}`,
       direct: true, dossier: false, local: true, fichierLocal: local,
+      ecoute: lienEcoute(`fichiers/${local}`),
     };
   }
   const d = lienDirect(cible);
-  return { id: idLot(cible), nom: nom || "Lot mystère", lien: d.lien, direct: d.direct, dossier: d.dossier, local: false, fichierLocal: null };
+  return { id: idLot(cible), nom: nom || "Lot mystère", lien: d.lien, direct: d.direct, dossier: d.dossier, local: false, fichierLocal: null, ecoute: lienEcoute(cible) };
 }
 
 /**

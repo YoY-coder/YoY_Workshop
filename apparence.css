@@ -56,6 +56,7 @@
   /* --- Roulette : une couleur par rareté --- */
   --rarete-commun: #8e979f;
   --rarete-rare: #e9e1d3;
+  --rarete-melodique: #3dff8f; /* IDGem mélodique : vert vif */
   --rarete-epique: #ff4fb0;
   --rarete-legendaire: #ff5b1f;
   --barre-xp: #ff5b1f;        /* la barre d'XP */
