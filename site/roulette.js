@@ -34,6 +34,10 @@
       (lot.dossier ? ' <span class="telechargement-detail">(.zip)</span>' : "") + (lot.direct ? "" : " ↗") + "</a>";
   }
 
+  /** Familles spéciales : un symbole à elles, un « Bravo ! » quand on en gagne une */
+  var SPECIALES = { melodique: "♫", voix: "∿" };
+  function classeRarete(r) { return "rarete-" + r.id + (SPECIALES[r.id] ? " est-speciale" : ""); }
+
   /** Bouton « Écouter » : aperçu du son, lu directement depuis Dropbox */
   function boutonEcoute(lot) {
     if (!lot.ecoute) return "";
@@ -72,7 +76,7 @@
 
   /** Une carte de la bande qui défile : on ne voit que la rareté (suspense) */
   function carte(rarete) {
-    return '<div class="carte-lot rarete-' + rarete.id + '"><span class="carte-symbole" aria-hidden="true">' + (rarete.id === "melodique" ? "♫" : "◆") + '</span><span class="carte-nom">' + echapper(rarete.nom) + "</span></div>";
+    return '<div class="carte-lot ' + classeRarete(rarete) + '"><span class="carte-symbole" aria-hidden="true">' + (SPECIALES[rarete.id] || "◆") + '</span><span class="carte-nom">' + echapper(rarete.nom) + "</span></div>";
   }
 
   function rareteAuHasard() {
@@ -93,9 +97,8 @@
   }
 
   function blocResultat(gain) {
-    var melo = gain.rarete.id === "melodique";
-    return '<div class="resultat rarete-' + gain.rarete.id + '" role="status">' +
-      (melo ? '<span class="resultat-bravo">✦ Bravo ! ✦</span>' : "") +
+    return '<div class="resultat ' + classeRarete(gain.rarete) + '" role="status">' +
+      (SPECIALES[gain.rarete.id] ? '<span class="resultat-bravo">✦ Bravo ! ✦</span>' : "") +
       '<span class="resultat-rarete">' + echapper(gain.rarete.nom) + "</span>" +
       '<strong class="resultat-nom">' + echapper(gain.lot.nom) + "</strong>" +
       '<span class="resultat-detail">Ajouté à ta collection</span>' +
