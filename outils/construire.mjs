@@ -106,6 +106,7 @@ export function construire({ silencieux = false } = {}) {
       nom: reglages.nom, sousTitre: reglages.sousTitre, texteDemande: reglages.texteDemande, demande: reglages.demande,
       shopTitre: reglages.shopTitre, shopIntro: reglages.shopIntro,
       toolboxTitre: reglages.toolboxTitre, toolboxIntro: reglages.toolboxIntro,
+      toolboxGumroad: reglages.toolboxGumroad, toolboxGumroadTexte: reglages.toolboxGumroadTexte,
       rouletteTitre: reglages.rouletteTitre, titresDeNiveau: reglages.titresDeNiveau,
     },
     roulette: { raretes: butin.raretes, garantie: butin.garantie },

@@ -153,6 +153,8 @@ export function configAdmin({ depot, branches }) {
             { name: "ordre_des_branches", label: "Ordre des thèmes (nuages)", label_singular: "thème", widget: "list", field: { name: "theme", label: "Thème", widget: "string" }, hint: "Le premier est mis en avant comme point de départ." },
             { name: "toolbox_titre", label: "Nom de l'onglet Toolbox", widget: "string", required: false },
             { name: "toolbox_intro", label: "Phrase d'accueil de la Toolbox", widget: "text", required: false },
+            { name: "toolbox_gumroad_lien", label: "Toolbox : lien du bouton Gumroad", widget: "string", required: false, hint: "Vide = pas de bouton." },
+            { name: "toolbox_gumroad_texte", label: "Toolbox : texte du bouton Gumroad", widget: "string", required: false, default: "Visit my Gumroad" },
             { name: "shop_titre", label: "Nom de l'onglet Shop", widget: "string", required: false },
             { name: "shop_intro", label: "Phrase d'accueil du Shop", widget: "text", required: false },
             { name: "roulette_titre", label: "Nom de l'onglet Roulette", widget: "string", required: false },

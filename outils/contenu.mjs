@@ -399,6 +399,8 @@ export function lireReglages(texte) {
     shopTitre: champs.shop_titre || "Shop",
     toolboxTitre: champs.toolbox_titre || "Toolbox",
     toolboxIntro: champs.toolbox_intro || "",
+    toolboxGumroad: String(champs.toolbox_gumroad_lien || "").trim(),
+    toolboxGumroadTexte: String(champs.toolbox_gumroad_texte || "").trim() || "Visit my Gumroad",
     rouletteTitre: champs.roulette_titre || "Roulette",
     titresDeNiveau: enListe(champs.titres_de_niveau),
     garantie: parseInt(champs.garantie_tous_les, 10),

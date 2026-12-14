@@ -321,6 +321,7 @@
   function pageToolbox() {
     var html = '<section class="toolbox"><h1 class="titre-section">' + echapper(D.site.toolboxTitre) + "</h1>";
     if (D.site.toolboxIntro) html += '<p class="accroche">' + echapper(D.site.toolboxIntro) + "</p>";
+    if (D.site.toolboxGumroad) html += '<p class="toolbox-gumroad"><a class="bouton bouton-accent" href="' + echapper(D.site.toolboxGumroad) + '" target="_blank" rel="noopener">' + echapper(D.site.toolboxGumroadTexte) + " ↗</a></p>";
     var categories = [];
     outils.forEach(function (o) {
       var c = o.categorie || "Divers";
