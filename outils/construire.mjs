@@ -95,6 +95,11 @@ export function construire({ silencieux = false } = {}) {
   cpSync(join(racine, "site"), dist, { recursive: true });
   cpSync(join(racine, "apparence.css"), join(dist, "apparence.css"));
   cpSync(join(racine, "fichiers"), join(dist, "fichiers"), { recursive: true });
+  // Polices (libres, SIL OFL) servies par le site lui-même : Lexend Exa (titres) et Hanken Grotesk (texte)
+  mkdirSync(join(dist, "polices"), { recursive: true });
+  for (const [paquet, fichier] of [["lexend-exa", "lexend-exa-latin-wght-normal.woff2"], ["hanken-grotesk", "hanken-grotesk-latin-wght-normal.woff2"]]) {
+    cpSync(join(racine, "node_modules", "@fontsource-variable", paquet, "files", fichier), join(dist, "polices", fichier));
+  }
 
   const donnees = {
     site: {

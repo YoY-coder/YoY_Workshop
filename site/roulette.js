@@ -83,7 +83,7 @@
 
     // La machine
     html += '<div class="machine">' +
-      '<div class="machine-haut"><span class="tickets-gros">🎟 ' + s.tickets + " ticket" + (s.tickets > 1 ? "s" : "") + "</span>" +
+      '<div class="machine-haut"><span class="tickets-gros">◈ ' + s.tickets + " ticket" + (s.tickets > 1 ? "s" : "") + "</span>" +
       '<button type="button" class="bouton bouton-accent bouton-tirer" id="bouton-tirer"' + (s.tickets < 1 || toutGagne ? " disabled" : "") + ">Tirer · 1 ticket</button></div>" +
       '<div class="fenetre"><div class="bande" id="bande">' + bande(null) + '</div><div class="repere" aria-hidden="true"></div></div>' +
       '<div id="zone-resultat">' + (dernierGain ? blocResultat(dernierGain) : "") + "</div>";
@@ -96,10 +96,10 @@
 
     // Comment gagner
     html += '<div class="gagner"><h2>Gagner des tickets et de l’XP</h2><ul>' +
-      ligneGain("<strong>Je l’ai fait</strong> <span>sur une fiche</span>", "+1 🎟 · +" + J.BAREME.xpNoeud + " XP") +
-      ligneGain("<strong>Exercice fait</strong>", "+1 🎟 · +" + J.BAREME.xpExercice + " XP") +
-      ligneGain("<strong>Niveau supérieur</strong>", "+1 🎟") +
-      ligneGain("<strong>Une semaine où tu apprends</strong>", "+1 🎟") +
+      ligneGain("<strong>Je l’ai fait</strong> <span>sur une fiche</span>", "+1 ◈ · +" + J.BAREME.xpNoeud + " XP") +
+      ligneGain("<strong>Exercice fait</strong>", "+1 ◈ · +" + J.BAREME.xpExercice + " XP") +
+      ligneGain("<strong>Niveau supérieur</strong>", "+1 ◈") +
+      ligneGain("<strong>Une semaine où tu apprends</strong>", "+1 ◈") +
       ligneGain("<strong>Réviser un nœud fait</strong> <span>(bouton sur l’accueil)</span>", "+" + J.BAREME.xpRevision + " XP, " + J.BAREME.revisionsParJour + " fois par jour") +
       "</ul></div>";
 

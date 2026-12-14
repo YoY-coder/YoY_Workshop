@@ -3,54 +3,63 @@
    Change une valeur, enregistre, recharge la page : c'est tout.
    Les couleurs s'écrivent en code hexadécimal (#rrggbb).
    Pour en choisir une : chercher « color picker » dans Google.
+
+   La direction artistique vient du plug Dérive : fond noir, traits fins
+   blanc cassé, géométries fractales, et l'orange comme seule couleur vive.
    ===================================================================== */
+
+@font-face { font-family: "Lexend Exa"; src: url("polices/lexend-exa-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Hanken Grotesk"; src: url("polices/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 
 :root {
   /* --- Polices --- */
-  --police-texte: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  --police-titres: "Space Grotesk", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --police-texte: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --police-titres: "Lexend Exa", system-ui, -apple-system, "Segoe UI", sans-serif;
   --taille-texte: 17px;
 
   /* --- Fond et texte --- */
-  --fond: #0f1115;            /* fond de la page */
-  --fond-carte: #181b22;      /* fond des cartes et des nœuds */
-  --fond-carte-survol: #20242d;
-  --bordure: #2b303b;         /* traits fins */
-  --texte: #e8e9ed;           /* texte principal */
-  --texte-doux: #9aa0ad;      /* texte secondaire */
+  --fond: #0a0b0d;            /* fond de la page : presque noir */
+  --fond-carte: #121417;      /* fond des cartes */
+  --fond-carte-survol: #1b1e22;
+  --bordure: #2a2f35;         /* traits fins */
+  --trait: #eceff1;           /* les géométries fractales (dessinées très transparentes) */
+  --texte: #eceff1;           /* texte principal : blanc cassé */
+  --texte-doux: #8e979f;      /* texte secondaire */
 
-  /* --- Couleur principale (boutons, liens) --- */
-  --accent: #f2b84b;
-  --texte-sur-accent: #15120a;
+  /* --- Couleur principale : l'orange Dérive (boutons, liens, ce qui « joue ») --- */
+  --accent: #ff5b1f;
+  --texte-sur-accent: #0a0b0d;
+  --lueur: rgba(255, 91, 31, .45);   /* halo orange autour de ce qui est actif */
 
-  /* --- États des nœuds --- */
-  --fait: #4cc38a;            /* nœud « je l'ai fait » */
-  --fait-fond: #14291f;
-  --bientot: #5b606b;         /* nœud sans contenu pour l'instant */
-  --alerte: #e8875b;          /* prérequis pas encore fait */
-  --alerte-fond: #2a1d16;
+  /* --- États des techniques --- */
+  --fait: #ff5b1f;            /* technique « je l'ai fait » : elle s'allume en orange */
+  --fait-fond: #1f0f08;
+  --bientot: #4a5058;         /* technique sans contenu pour l'instant */
+  --alerte: #ffb38a;          /* prérequis pas encore fait */
+  --alerte-fond: #1d130e;
 
-  /* --- Flèches de l'arbre --- */
-  --fleche: #3b414e;
-  --fleche-active: #8a92a3;
+  /* --- Flèches de la carte --- */
+  --fleche: #3a4047;
+  --fleche-active: #ff5b1f;
 
-  /* --- Une couleur par branche (dans l'ordre des thèmes des Réglages : le 6e, Techniques de sound design, est rose) --- */
-  --branche-1: #f2b84b;
-  --branche-2: #e66b6b;
-  --branche-3: #8b7cf6;
-  --branche-4: #4fb3d9;
-  --branche-5: #5fcf8f;
-  --branche-6: #e57fc0;
-  --branche-7: #c9d35a;
-  --branche-8: #7d9bbd;
+  /* --- Une couleur par thème, dans l'ordre des thèmes des Réglages.
+         Tons chauds et contrastés ; le 6e, Techniques de sound design, est rose. --- */
+  --branche-1: #ff5b1f;   /* orange */
+  --branche-2: #ff9b42;   /* ambre */
+  --branche-3: #e9e1d3;   /* os */
+  --branche-4: #ff3b4e;   /* rouge */
+  --branche-5: #ffc760;   /* or */
+  --branche-6: #ff4fb0;   /* rose */
+  --branche-7: #b7a4ff;   /* lilas */
+  --branche-8: #8e979f;   /* gris */
 
   /* --- Roulette : une couleur par rareté --- */
-  --rarete-commun: #9aa0ad;
-  --rarete-rare: #4fb3d9;
-  --rarete-epique: #a77cf6;
-  --rarete-legendaire: #f2b84b;
-  --barre-xp: #f2b84b;        /* la barre d'XP */
+  --rarete-commun: #8e979f;
+  --rarete-rare: #e9e1d3;
+  --rarete-epique: #ff4fb0;
+  --rarete-legendaire: #ff5b1f;
+  --barre-xp: #ff5b1f;        /* la barre d'XP */
 
-  /* --- Formes --- */
-  --arrondi: 10px;
+  /* --- Formes : angles presque droits, comme dans Dérive --- */
+  --arrondi: 3px;
 }

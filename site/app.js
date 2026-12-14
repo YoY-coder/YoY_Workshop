@@ -76,7 +76,7 @@
     var b = brancheDe(id);
     var fait = P.estFait(id);
     return '<a class="puce' + (fait ? " est-fait" : "") + (n.bientot ? " est-bientot" : "") + '" href="' + lienNoeud(id) + '" style="--couleur-branche: var(--branche-' + b.couleur + ')">' +
-      '<span class="puce-etat" aria-hidden="true">' + (fait ? "✓" : "") + "</span>" +
+      window.Constellation.glyphe(id, b.couleur, "puce-etat") +
       '<span class="puce-texte"><span class="puce-titre">' + echapper(n.titre) + "</span>" +
       (avecBranche ? '<span class="puce-branche">' + echapper(b.nom) + "</span>" : "") +
       (fait ? '<span class="sr">(fait)</span>' : "") + (n.bientot ? '<span class="sr">(bientôt)</span>' : "") +
@@ -90,7 +90,7 @@
     j.hidden = false;
     j.title = "Niveau " + s.niveau + (s.titre ? " · " + s.titre : "") + " · " + s.xpNiveau + " / " + s.xpPourSuivant + " XP · " + s.tickets + " ticket(s)";
     j.innerHTML = '<span class="jauge-niveau">Niv. ' + s.niveau + '</span><span class="jauge-barre"><span style="width:' + Math.round((100 * s.xpNiveau) / s.xpPourSuivant) + '%"></span></span>' +
-      '<span class="jauge-tickets' + (s.tickets ? " a-des-tickets" : "") + '">🎟 ' + s.tickets + "</span>";
+      '<span class="jauge-tickets' + (s.tickets ? " a-des-tickets" : "") + '">◈ ' + s.tickets + "</span>";
   }
 
   // Petites bulles « +100 XP », « Niveau 3 ! »
@@ -111,7 +111,7 @@
     if (!R.existe()) return;
     var gains = [];
     if (s.xp > avant.xp) gains.push("+" + (s.xp - avant.xp) + " XP");
-    if (s.ticketsGagnes > avant.ticketsGagnes) gains.push("+" + (s.ticketsGagnes - avant.ticketsGagnes) + " 🎟");
+    if (s.ticketsGagnes > avant.ticketsGagnes) gains.push("+" + (s.ticketsGagnes - avant.ticketsGagnes) + " ◈");
     if (gains.length) bulle(gains.join("  ·  "));
     if (s.niveau > avant.niveau) bulle("Niveau " + s.niveau + (s.titre ? " : " + s.titre : "") + " !", "toast-niveau");
   }
@@ -133,9 +133,9 @@
       html += '<a class="raccourci raccourci-principal" href="' + lienNoeud(dernier) + '"><span class="raccourci-titre">↩ Reprendre où j’en étais</span><span class="raccourci-detail">' + echapper(D.noeuds[dernier].titre) + "</span></a>";
     }
     if (depart && (!dernier || nbFaits === 0)) {
-      html += '<a class="raccourci' + (dernier ? "" : " raccourci-principal") + '" href="' + lienNoeud(depart) + '"><span class="raccourci-titre">★ Nouveau ? Commence ici</span><span class="raccourci-detail">' + echapper(D.noeuds[depart].titre) + "</span></a>";
+      html += '<a class="raccourci' + (dernier ? "" : " raccourci-principal") + '" href="' + lienNoeud(depart) + '"><span class="raccourci-titre">✦ Nouveau ? Commence ici</span><span class="raccourci-detail">' + echapper(D.noeuds[depart].titre) + "</span></a>";
     }
-    html += '<div class="raccourci raccourci-hasard"><span class="raccourci-titre">🎲 Tip au hasard</span>' +
+    html += '<div class="raccourci raccourci-hasard"><span class="raccourci-titre">↯ Tip au hasard</span>' +
       '<span class="raccourci-boutons"><button type="button" class="bouton bouton-discret" data-hasard="tous">N’importe lequel</button>' +
       '<button type="button" class="bouton bouton-discret" data-hasard="faits"' + (nbFaits ? "" : ' disabled title="Coche d’abord « je l’ai fait » sur au moins une fiche"') + ">Réviser un nœud fait</button></span></div>";
     html += "</div>";
@@ -189,7 +189,7 @@
 
     var html = '<article class="fiche" style="--couleur-branche: var(--branche-' + b.couleur + ')">';
     html += '<nav class="fiche-nav"><a href="#/">← Toutes les techniques</a><span class="fiche-branche">' + echapper(b.nom) + "</span></nav>";
-    html += '<h1 class="fiche-titre">' + echapper(n.titre) + (n.bientot ? ' <span class="etiquette">bientôt</span>' : "") + "</h1>";
+    html += '<h1 class="fiche-titre' + (fait ? " est-fait" : "") + '">' + window.Constellation.glyphe(id, b.couleur, "fiche-glyphe") + "<span>" + echapper(n.titre) + "</span>" + (n.bientot ? ' <span class="etiquette">bientôt</span>' : "") + "</h1>";
 
     if (manquants.length) {
       html += '<div class="alerte" role="note"><strong>Conseillé de voir avant :</strong> ' +
@@ -203,7 +203,7 @@
       html += '<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(n.video.id) + "?rel=0" + (n.video.debut ? "&start=" + n.video.debut : "") +
         '" title="Vidéo : ' + echapper(n.titre) + '" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>';
     } else {
-      html += '<div class="video video-vide"><span>🎬 Vidéo bientôt</span></div>';
+      html += '<div class="video video-vide"><span>Vidéo bientôt</span></div>';
     }
 
     if (n.bientot) html += '<p class="fiche-bientot">Cette fiche arrive bientôt. En attendant, regarde les nœuds autour.</p>';
@@ -244,7 +244,7 @@
     }
     html += "</div>";
 
-    html += '<div class="fiche-bas"><button type="button" class="bouton bouton-discret" data-hasard="tous">🎲 Une autre au hasard</button>';
+    html += '<div class="fiche-bas"><button type="button" class="bouton bouton-discret" data-hasard="tous">↯ Une autre au hasard</button>';
     var d = lienDemande(n.titre);
     if (d) html += '<a class="lien-discret" href="' + echapper(d) + '" target="_blank" rel="noopener">Il manque quelque chose sur cette fiche ?</a>';
     html += "</div></article>";
@@ -429,7 +429,7 @@
   }
   var ongletRoulette = document.getElementById("onglet-roulette");
   if (R.existe()) {
-    ongletRoulette.textContent = "🎟 " + D.site.rouletteTitre;
+    ongletRoulette.textContent = "◈ " + D.site.rouletteTitre;
     ongletRoulette.hidden = false;
     document.getElementById("onglet-arbre").hidden = false;
   }
@@ -447,7 +447,7 @@
   var demande = document.getElementById("lien-demande");
   if (D.site.demande) {
     demande.href = D.site.demande;
-    demande.textContent = "💬 " + D.site.texteDemande;
+    demande.textContent = D.site.texteDemande;
     demande.hidden = false;
   }
 

@@ -8,7 +8,7 @@
 (function () {
   "use strict";
 
-  var RAYON = 11;          // rayon d'une étoile
+  var RAYON = 13;          // rayon d'une étoile (le glyphe fractal)
   var MARGE = 70;
   var cache = null;        // disposition déjà calculée
 
@@ -123,6 +123,119 @@
     return cache;
   }
 
+
+  // ------------------------------------------------------------------
+  // Géométries (direction artistique du plug Dérive) : traits fins, fractales
+  // ------------------------------------------------------------------
+  function f1(v) { return v.toFixed(1); }
+  function poly(cx, cy, r, cotes, rot) {
+    var d = "";
+    for (var q = 0; q < cotes; q++) {
+      var b = rot + q * 2 * Math.PI / cotes;
+      d += (q ? "L" : "M") + f1(cx + Math.cos(b) * r) + "," + f1(cy + Math.sin(b) * r);
+    }
+    return d + "Z";
+  }
+  function arc(cx, cy, r, a0, a1) { // arc en segments (évite les cas limites des arcs SVG)
+    var d = "", n = Math.max(6, Math.round(Math.abs(a1 - a0) * r / 12));
+    for (var j = 0; j <= n; j++) { var b = a0 + (a1 - a0) * j / n; d += (j ? "L" : "M") + f1(cx + Math.cos(b) * r) + "," + f1(cy + Math.sin(b) * r); }
+    return d;
+  }
+
+  /** Le motif de fond d'un nuage : une géométrie par thème, comme les zones de Dérive.
+      Renvoie { traits, pleins } (deux chemins SVG), centrés sur (cx, cy), rayon R. */
+  var MOTIFS = [
+    function rayons(cx, cy, R, h) { // rayons étirés depuis un cœur vide
+      var d = "";
+      for (var k = 0; k < 96; k++) { var b = k * Math.PI / 48 + h; d += "M" + f1(cx + Math.cos(b) * R * 0.18) + "," + f1(cy + Math.sin(b) * R * 0.18) + "L" + f1(cx + Math.cos(b) * R) + "," + f1(cy + Math.sin(b) * R); }
+      return { traits: d, pleins: "" };
+    },
+    function damier(cx, cy, R, h) { // damier polaire
+      var p = "", n = 24;
+      for (var ri = 0; ri < 12; ri++) for (var ai = 0; ai < n; ai++) {
+        if ((ri + ai) & 1) continue;
+        var r0 = R * (0.16 + ri * 0.07), r1 = r0 + R * 0.07, b0 = h + ai * 2 * Math.PI / n, b1 = b0 + 2 * Math.PI / n;
+        p += arc(cx, cy, r0, b0, b1) + arc(cx, cy, r1, b1, b0).replace("M", "L") + "Z";
+      }
+      return { traits: "", pleins: p };
+    },
+    function moire(cx, cy, R, h) { // anneaux ondulés qui se croisent
+      var d = "";
+      for (var r0 = R * 0.14; r0 < R; r0 += R * 0.045) {
+        for (var j = 0; j <= 96; j++) { var b = j / 96 * 2 * Math.PI, r = r0 * (1 + 0.07 * Math.sin(b * 7 + r0 / R * 40 + h)); d += (j ? "L" : "M") + f1(cx + Math.cos(b) * r) + "," + f1(cy + Math.sin(b) * r); }
+      }
+      return { traits: d, pleins: "" };
+    },
+    function sierpinski(cx, cy, R, h) { // triangle de Sierpinski
+      var d = "";
+      function tri(x1, y1, x2, y2, x3, y3, n) {
+        if (n === 0) { d += "M" + f1(x1) + "," + f1(y1) + "L" + f1(x2) + "," + f1(y2) + "L" + f1(x3) + "," + f1(y3) + "Z"; return; }
+        var ax = (x1 + x2) / 2, ay = (y1 + y2) / 2, bx = (x1 + x3) / 2, by = (y1 + y3) / 2, cx2 = (x2 + x3) / 2, cy2 = (y2 + y3) / 2;
+        tri(x1, y1, ax, ay, bx, by, n - 1); tri(ax, ay, x2, y2, cx2, cy2, n - 1); tri(bx, by, cx2, cy2, x3, y3, n - 1);
+      }
+      for (var s = 0; s < 2; s++) {
+        var r = R * (s ? 0.62 : 1.05), rot = h - Math.PI / 2 + s * Math.PI;
+        var P = [0, 1, 2].map(function (k) { return [cx + Math.cos(rot + k * 2 * Math.PI / 3) * r, cy + Math.sin(rot + k * 2 * Math.PI / 3) * r]; });
+        tri(P[0][0], P[0][1], P[1][0], P[1][1], P[2][0], P[2][1], s ? 4 : 5);
+      }
+      return { traits: d, pleins: "" };
+    },
+    function spirale(cx, cy, R, h) { // spirale logarithmique à plusieurs bras
+      var d = "";
+      for (var bras = 0; bras < 8; bras++) {
+        for (var j = 0; j < 400; j++) { var th = j * 0.06, r = R * 0.01 * Math.exp(0.16 * th); if (r > R) break; var b = th + bras * Math.PI / 4 + h; d += (j ? "L" : "M") + f1(cx + Math.cos(b) * r) + "," + f1(cy + Math.sin(b) * r); }
+      }
+      return { traits: d, pleins: "" };
+    },
+    function tunnel(cx, cy, R, h) { // tunnel de triangles tournants
+      var d = "";
+      for (var k = 0, r = R * 1.1; k < 30 && r > 2; k++, r *= 0.9) d += poly(cx, cy, r, 3, h + k * 0.19);
+      return { traits: d, pleins: "" };
+    },
+    function tapis(cx, cy, R) { // tapis de Sierpinski
+      var p = "", t = R * 1.3;
+      function carre(x, y, c) { p += "M" + f1(x) + "," + f1(y) + "h" + f1(c) + "v" + f1(c) + "h" + f1(-c) + "Z"; }
+      function rec(x, y, c, n) {
+        if (n === 0 || c < 4) return;
+        var u = c / 3; carre(x + u, y + u, u);
+        for (var a = 0; a < 3; a++) for (var b = 0; b < 3; b++) if (a !== 1 || b !== 1) rec(x + a * u, y + b * u, u, n - 1);
+      }
+      rec(cx - t / 2, cy - t / 2, t, 4);
+      return { traits: "M" + f1(cx - t / 2) + "," + f1(cy - t / 2) + "h" + f1(t) + "v" + f1(t) + "h" + f1(-t) + "Z", pleins: p };
+    },
+    function scie(cx, cy, R, h) { // anneaux en dents de scie
+      var d = "";
+      for (var r0 = R * 0.16; r0 < R; r0 += R * 0.06) {
+        for (var j = 0; j <= 120; j++) { var b = j / 120 * 2 * Math.PI + h, r = r0 + ((j % 4) - 1.5) * R * 0.008 * (r0 / R * 5); d += (j ? "L" : "M") + f1(cx + Math.cos(b) * r) + "," + f1(cy + Math.sin(b) * r); }
+      }
+      return { traits: d, pleins: "" };
+    },
+  ];
+
+  /** Un nombre stable tiré d'un texte (0 à 1) */
+  function hasardDe(texte) { return graine(texte)(); }
+
+  /** Le glyphe d'une technique : une fractale de polygones qui tournent en se resserrant */
+  function glyphe(cx, cy, r, cotes, torsion, rot) {
+    var ext = poly(cx, cy, r, cotes, rot), int = "";
+    for (var j = 1; j < 7; j++) int += poly(cx, cy, r * Math.pow(0.8, j), cotes, rot + j * torsion * (j % 2 ? 1 : -1));
+    return { ext: ext, int: int };
+  }
+  function cotesDe(couleur) { return 3 + ((couleur - 1) % 5); }
+
+  /** Petit glyphe autonome (fiche, liste) */
+  function glypheSvg(id, couleur, classe) {
+    var h = hasardDe(id), g = glyphe(20, 20, 17, cotesDe(couleur), 0.2 + h * 0.5, -Math.PI / 2 + h);
+    return '<svg class="glyphe ' + (classe || "") + '" viewBox="0 0 40 40" aria-hidden="true"><g class="c-tourne"><path class="c-glyphe-ext" d="' + g.ext + '"/><path class="c-glyphe-int" d="' + g.int + '"/></g></svg>';
+  }
+
+  /** La grande fractale en fond de carte, autour de laquelle gravitent les nuages */
+  function fondCarte(L) {
+    var cx = L.x + L.l / 2, cy = L.y + L.h / 2, R = Math.max(L.l, L.h) * 0.62, d = "";
+    for (var j = 0; j < 40; j++) { var r = R * Math.pow(0.91, j); if (r < 8) break; d += poly(cx, cy, r, 6, j * 0.17); }
+    return '<path class="c-fond-fractale" d="' + d + '"/>';
+  }
+
   /** Point au bord d'une étoile, pour que les flèches ne rentrent pas dedans */
   function bord(de, vers, marge) {
     var dx = vers.x - de.x, dy = vers.y - de.y, d = Math.hypot(dx, dy) || 1;
@@ -133,19 +246,26 @@
     var L = disposer(D);
     var svg = '<svg class="constellation" viewBox="' + [L.x, L.y, L.l, L.h].map(Math.round).join(" ") + '" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Carte des techniques">';
     svg += "<defs>";
-    D.branches.forEach(function (b) {
-      svg += '<radialGradient id="halo-' + b.id + '"><stop offset="0%" style="stop-color: var(--branche-' + b.couleur + '); stop-opacity: .16"/>' +
-        '<stop offset="70%" style="stop-color: var(--branche-' + b.couleur + '); stop-opacity: .06"/><stop offset="100%" style="stop-color: var(--branche-' + b.couleur + '); stop-opacity: 0"/></radialGradient>';
+    svg += '<radialGradient id="c-vignette"><stop offset="0%" stop-color="var(--fond)" stop-opacity=".7"/><stop offset="35%" stop-color="var(--fond)" stop-opacity=".1"/>' +
+      '<stop offset="75%" stop-color="var(--fond)" stop-opacity="0"/><stop offset="100%" stop-color="var(--fond)" stop-opacity="1"/></radialGradient>';
+    svg += '<radialGradient id="c-fond-fondu"><stop offset="0%" stop-color="var(--fond)" stop-opacity="0"/><stop offset="100%" stop-color="var(--fond)" stop-opacity=".9"/></radialGradient>';
+    L.nuages.forEach(function (n, i) {
+      svg += '<clipPath id="c-clip-' + i + '"><circle cx="' + f1(n.x) + '" cy="' + f1(n.y) + '" r="' + f1(n.r + 24) + '"/></clipPath>';
     });
     svg += '<marker id="c-pointe" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="c-pointe"/></marker>';
     svg += "</defs>";
+    svg += fondCarte(L);
 
     // Nuages
-    L.nuages.forEach(function (n) {
-      var b = n.branche;
+    L.nuages.forEach(function (n, i) {
+      var b = n.branche, R = n.r + 24, m = MOTIFS[(b.couleur - 1) % MOTIFS.length](n.x, n.y, R, hasardDe(b.nom) * Math.PI);
       svg += '<g class="c-nuage" style="--couleur-branche: var(--branche-' + b.couleur + ')">' +
-        '<circle cx="' + n.x.toFixed(1) + '" cy="' + n.y.toFixed(1) + '" r="' + (n.r + 20).toFixed(1) + '" fill="url(#halo-' + b.id + ')"/>' +
-        '<text class="c-nuage-nom" x="' + n.x.toFixed(1) + '" y="' + (n.y - n.r + 2).toFixed(1) + '" text-anchor="middle">' + echapper(b.nom) + (b.depart ? " ★" : "") + "</text></g>";
+        '<g clip-path="url(#c-clip-' + i + ')">' +
+        (m.pleins ? '<path class="c-motif-plein" d="' + m.pleins + '"/>' : "") +
+        (m.traits ? '<path class="c-motif" d="' + m.traits + '"/>' : "") +
+        '<circle cx="' + f1(n.x) + '" cy="' + f1(n.y) + '" r="' + f1(R) + '" fill="url(#c-vignette)"/></g>' +
+        '<circle class="c-nuage-bord" cx="' + f1(n.x) + '" cy="' + f1(n.y) + '" r="' + f1(R) + '"/>' +
+        '<text class="c-nuage-nom" x="' + f1(n.x) + '" y="' + f1(n.y - R - 12) + '" text-anchor="middle">' + echapper(b.nom) + (b.depart ? " ✦" : "") + "</text></g>";
     });
 
     // Liens
@@ -166,14 +286,16 @@
       b.noeuds.forEach(function (id) {
         var n = D.noeuds[id], p = L.pos[id], fait = P.estFait(id);
         var classes = "c-noeud" + (fait ? " est-fait" : "") + (n.bientot ? " est-bientot" : "") + (id === options.depart ? " est-depart" : "") + (id === options.dernier ? " est-dernier" : "");
-        var ls = lignes(n.titre);
+        var ls = lignes(n.titre), h = hasardDe(id);
+        var gl = glyphe(p.x, p.y, RAYON + 5, cotesDe(b.couleur), 0.2 + h * 0.5, -Math.PI / 2 + h);
         svg += '<a class="' + classes + '" href="#/n/' + encodeURIComponent(id) + '" data-id="' + echapper(id) + '" style="--couleur-branche: var(--branche-' + b.couleur + ')">' +
           "<title>" + echapper(n.titre) + (fait ? " (fait)" : n.bientot ? " (bientôt)" : "") + "</title>" +
           (id === options.depart && !fait ? '<circle class="c-depart" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (RAYON + 7) + '"/>' : "") +
           (id === options.dernier ? '<circle class="c-dernier" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (RAYON + 7) + '"/>' : "") +
-          '<circle class="c-etoile" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + RAYON + '"/>' +
-          (fait ? '<text class="c-coche" x="' + p.x.toFixed(1) + '" y="' + (p.y + 4).toFixed(1) + '" text-anchor="middle">✓</text>' : "") +
-          '<text class="c-titre" x="' + p.x.toFixed(1) + '" y="' + (p.y + RAYON + 17).toFixed(1) + '" text-anchor="middle">' +
+          '<circle class="c-zone" cx="' + f1(p.x) + '" cy="' + f1(p.y) + '" r="' + (RAYON + 8) + '"/>' +
+          '<g class="c-tourne" style="transform-origin: ' + f1(p.x) + "px " + f1(p.y) + 'px; animation-delay: -' + (hasardDe(id) * 60).toFixed(1) + 's">' +
+          '<path class="c-glyphe-ext" d="' + gl.ext + '"/><path class="c-glyphe-int" d="' + gl.int + '"/></g>' +
+          '<text class="c-titre" x="' + p.x.toFixed(1) + '" y="' + (p.y + RAYON + 20).toFixed(1) + '" text-anchor="middle">' +
           ls.map(function (t, i) { return '<tspan x="' + p.x.toFixed(1) + '" dy="' + (i ? 15 : 0) + '">' + echapper(t) + "</tspan>"; }).join("") + "</text></a>";
       });
     });
@@ -357,5 +479,5 @@
     window.__carteAppliquer = function () { if (document.body.contains(svg)) appliquer(); };
   }
 
-  window.Constellation = { dessiner: dessiner };
+  window.Constellation = { dessiner: dessiner, glyphe: glypheSvg };
 })();
