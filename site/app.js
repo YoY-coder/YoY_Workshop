@@ -15,6 +15,8 @@
   var revisionEnAttente = null;
   var main = document.getElementById("contenu");
   var CLE_VUE = "arbre-competences:vue";
+  // Sans prototype : une adresse comme #/n/constructor donne bien « Fiche introuvable »
+  D.noeuds = Object.assign(Object.create(null), D.noeuds);
 
   var tousLesIds = D.branches.reduce(function (acc, b) { return acc.concat(b.noeuds); }, []);
   var depart = D.branches.length ? D.branches[0].noeuds.filter(function (id) { return D.noeuds[id].niveau === 0; })[0] || D.branches[0].noeuds[0] : null;
@@ -403,10 +405,15 @@
     document.title = (q.trim() ? q.trim() + " · " : "") + "Recherche · " + D.site.nom;
   }
 
+  /** decodeURIComponent, sans erreur si l'adresse est mal écrite */
+  function decoder(texte) {
+    try { return decodeURIComponent(texte); } catch (e) { return texte; }
+  }
+
   function requeteCourante() {
     var m = location.hash.match(/^#\/recherche\/?(.*)$/);
     if (!m) return null;
-    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+    return decoder(m[1]);
   }
 
   // ------------------------------------------------------------------
@@ -414,7 +421,7 @@
   // ------------------------------------------------------------------
   function idCourant() {
     var m = location.hash.match(/^#\/n\/(.+)$/);
-    return m ? decodeURIComponent(m[1]) : null;
+    return m ? decoder(m[1]) : null;
   }
 
   var pageAffichee = null;
@@ -425,7 +432,7 @@
     var estToolbox = /^#\/toolbox\/?$/.test(location.hash);
     var estRoulette = /^#\/roulette\/?$/.test(location.hash) && R.existe();
     var mp = location.hash.match(/^#\/p\/(.+)$/);
-    var page = mp ? pages.filter(function (p) { return p.id === decodeURIComponent(mp[1]); })[0] : null;
+    var page = mp ? pages.filter(function (p) { return p.id === decoder(mp[1]); })[0] : null;
     var requete = requeteCourante();
     var champRecherche = document.getElementById("champ-recherche");
     if (requete === null) champRecherche.value = "";
@@ -442,6 +449,9 @@
     else if (estToolbox) pageToolbox();
     else if (estRoulette) R.afficher(main);
     else pageAccueil();
+    if (!estRoulette) R.arreterEcoute();
+    // La page défile, sauf si une carte en plein écran est affichée
+    document.body.classList.toggle("sans-defilement", !!document.querySelector(".carte-plein-ecran"));
     document.getElementById("onglet-shop").classList.toggle("est-actif", estShop);
     document.getElementById("onglet-roulette").classList.toggle("est-actif", estRoulette);
     document.getElementById("onglet-toolbox").classList.toggle("est-actif", estToolbox);
@@ -469,7 +479,7 @@
   });
   document.getElementById("bouton-hasard").addEventListener("click", function () { auHasard(false); });
   document.getElementById("bouton-zero").addEventListener("click", function () {
-    if (window.confirm("Effacer toutes les cases « je l’ai fait » et le dernier nœud consulté ?")) P.toutEffacer();
+    if (window.confirm("Effacer toute ta progression ? Les cases « je l’ai fait », les exercices, l’XP, les tickets et toute ta collection de lots seront perdus.")) P.toutEffacer();
   });
 
   var ongletShop = document.getElementById("onglet-shop");
@@ -532,8 +542,8 @@
     if (evitement) evitement.remove();
   }
 
+  // hashchange suffit, retour depuis la recherche compris (avec popstate en plus, chaque page serait dessinée deux fois)
   window.addEventListener("hashchange", afficher);
-  window.addEventListener("popstate", afficher);
   P.abonner(function () {
     feterLesGains();
     compteur();

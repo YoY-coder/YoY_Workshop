@@ -56,3 +56,12 @@ test("tirage : pas de doublon, filet de sécurité, fin de collection", () => {
   e.tirages.push({ lot: "r1", rarete: "rare" });
   assert.equal(J.tirer(e, roulette, Math.random), null);
 });
+
+test("chances affichées : seulement les raretés où il reste des lots, sur 100", () => {
+  const ch = (tirages) => [...J.chances({ ...vide(), tirages }, roulette)].map((c) => [c.rarete.id, c.pourcent]);
+  assert.deepEqual(ch([]), [["commun", 60], ["rare", 40]]);
+  assert.deepEqual(ch([{ lot: "r1", rarete: "rare" }]), [["commun", 100]]);
+  assert.deepEqual(ch(["c1", "c2", "c3", "r1"].map((lot) => ({ lot, rarete: "x" }))), []);
+  const sansPoids = { garantie: 3, raretes: roulette.raretes.map((r) => ({ ...r, chance: 0 })) };
+  assert.deepEqual([...J.chances(vide(), sansPoids)].map((c) => c.pourcent), [50, 50]);
+});
