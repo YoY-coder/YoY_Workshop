@@ -8,9 +8,10 @@ Tu peux aussi écrire directement dans ce fichier sur GitHub (crayon ✏️).
 
 | Idée | Famille pressentie | Notes | Ajoutée le |
 |---|---|---|---|
-| Reverb reverse | Audio, transitions et sample pack | Reverb inversée : la queue de reverb qui monte avant le son (transitions, entrées de voix ou de lead). | 15/12/2026 |
+| | | | |
 
 ## Déjà passées sur le site (en « bientôt »)
 
 - Sidechain précis : ShaperBox ou Utility (Kick et basse), le 15/12/2026
 - Patterns de vélocité aux steps d'Utility (Drums et groove), le 15/12/2026
+- Reverb reverse (Sound Design), le 15/12/2026
