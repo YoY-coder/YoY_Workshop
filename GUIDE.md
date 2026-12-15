@@ -97,8 +97,8 @@ Elle se règle dans la technique qui vient **après**, champ **À voir avant** :
 **Les pointillés : « voir aussi »**. Deux techniques proches, sans ordre, même dans deux thèmes différents.
 Champ **Voir aussi**, dans **une seule** des deux techniques (le lien marche dans les deux sens).
 
-- J'ai mis trois liens « voir aussi » d'exemple (Randomiser un patch Vital ↔ EQ random natif ↔ Proba Generator,
-  et Resampling ↔ Monter son sample pack) : garde-les ou enlève-les.
+- J'ai mis des liens « voir aussi » d'exemple (Randomiser un patch Vital ↔ EQ random natif ↔ Proba Generator) :
+  garde-les ou enlève-les.
 
 La fiche d'une technique affiche tout seul « Avant », « Ensuite » et « Voir aussi ».
 La position des étoiles sur la carte se calcule toute seule : pas besoin de la régler.

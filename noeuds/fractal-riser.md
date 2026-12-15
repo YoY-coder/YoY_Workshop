@@ -1,6 +1,6 @@
 ---
 titre: Fractal Riser
-branche: Audio, transitions et sample pack
+branche: Transitions
 tags:
   - riser
   - transition
@@ -10,7 +10,7 @@ tags:
 prerequis:
   - Whoosh, risers, impacts
 liens:
-  - Resampling
+  - id-gems-2-min-de-matiere
 video: https://www.youtube.com/watch?v=ecqiPCJlaG4
 telechargements:
 tip:

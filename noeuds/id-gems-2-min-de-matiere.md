@@ -6,8 +6,8 @@ tags:
   - idée
   - workflow
   - happy accident
-prerequis:
   - resampling
+prerequis:
 liens:
 video:
 telechargements:
