@@ -536,3 +536,22 @@ h1, h2, h3 { font-weight: 500; letter-spacing: .01em; }
 .recherche-resultats { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .recherche-resultats li { display: grid; gap: 6px; }
 .recherche-resultats .tags { padding-left: 4px; }
+
+/* --- Sous-catégories sur la carte : fermées de loin, ouvertes quand on zoome --- */
+.c-orbite { fill: none; stroke: var(--couleur-branche); stroke-opacity: .45; stroke-width: 1.2; stroke-dasharray: 2 5; transition: stroke-opacity .3s; }
+.c-badge { font-family: var(--police-titres); font-size: 11px; font-weight: 700; fill: var(--couleur-branche); transition: opacity .3s; }
+.c-mere:hover .c-orbite { stroke-opacity: .9; }
+.zoom-proche .c-badge { opacity: 0; }
+.zoom-proche .c-orbite { stroke-opacity: .25; }
+.c-fille, .c-lien.c-sous { opacity: 0; pointer-events: none; transition: opacity .35s; }
+.zoom-proche .c-fille, .zoom-proche .c-lien.c-sous { opacity: 1; pointer-events: auto; }
+.c-fille .c-glyphe-ext { stroke-width: 1.3; }
+.c-titre-fille { font-size: 6.5px; stroke-width: 2.4px; }
+svg:not(.zoom-proche) .c-fille, svg:not(.zoom-proche) .c-lien.c-sous { opacity: 0 !important; pointer-events: none !important; }
+.zoom-loin .c-badge { font-size: 26px; }
+
+/* Sous-catégories dans la liste et sur la fiche */
+.liste-sous { list-style: none; margin: 6px 0 0 22px; padding: 0 0 0 12px; border-left: 1px dashed var(--couleur-branche, var(--bordure)); display: grid; gap: 6px; }
+.fiche-sous { margin-left: 4px; }
+.fiche-nav-mere { color: var(--texte-doux); }
+.zoom-proche .c-mere .c-titre { font-size: 8px; stroke-width: 3px; }

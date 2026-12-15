@@ -11,6 +11,8 @@
   var RAYON = 13;          // rayon d'une étoile (le glyphe fractal)
   var MARGE = 70;
   var cache = null;        // disposition déjà calculée
+  var ORBITE = 58;         // rayon de l'orbite des techniques d'une sous-catégorie autour de leur mère
+  var VUE_PROCHE = 620;    // largeur de vue (unités de la carte) en dessous de laquelle les sous-catégories s'ouvrent
 
   function echapper(s) {
     return String(s).replace(/[&<>"']/g, function (c) {
@@ -44,10 +46,14 @@
   }
 
   function disposer(D) {
-    var ids = Object.keys(D.noeuds);
-    var signature = ids.join(",") + "|" + ids.map(function (id) { return D.noeuds[id].prerequis.join("+") + "/" + D.noeuds[id].voirAussi.join("+"); }).join(",");
+    var tous = Object.keys(D.noeuds);
+    var signature = tous.join(",") + "|" + tous.map(function (id) { var n = D.noeuds[id]; return n.prerequis.join("+") + "/" + n.voirAussi.join("+") + "/" + (n.parent || ""); }).join(",");
     if (cache && cache.signature === signature) return cache;
     var hasard = graine(signature);
+    // Les techniques d'une sous-catégorie ne sont pas placées seules : elles tournent autour de leur mère
+    var ids = tous.filter(function (id) { return !D.noeuds[id].parent; });
+    var estFille = function (id) { return !!D.noeuds[id].parent; };
+    var marge = function (id) { return (D.noeuds[id].enfants || []).length ? ORBITE + 20 : 0; };
 
     // 1. Les nuages : un par thème, posés en ellipse puis écartés pour ne pas se chevaucher
     var nuages = D.branches.map(function (b, i) {
@@ -71,7 +77,7 @@
     // Départ : ce qui vient avant à gauche, ce qui vient après à droite (en suivant les flèches)
     var niveauMoyen = {};
     nuages.forEach(function (n) {
-      var nv = n.branche.noeuds.map(function (id) { return D.noeuds[id].niveau; });
+      var nv = n.branche.noeuds.filter(function (id) { return !estFille(id); }).map(function (id) { return D.noeuds[id].niveau; });
       niveauMoyen[n.branche.id] = nv.reduce(function (a, b) { return a + b; }, 0) / nv.length;
     });
     ids.forEach(function (id) {
@@ -80,23 +86,24 @@
       pos[id] = { x: n.x + decal + (hasard() - 0.5) * 60, y: n.y + (hasard() - 0.5) * n.r * 1.1 + (noeud.niveau % 2 ? 40 : -40) };
     });
     var liens = [];
-    ids.forEach(function (id) {
+    tous.forEach(function (id) {
       D.noeuds[id].prerequis.forEach(function (p) { liens.push([p, id, 1]); });
       D.noeuds[id].voirAussi.forEach(function (v) { if (v < id) liens.push([v, id, 0.6]); });
     });
+    var liensLibres = liens.filter(function (l) { return !estFille(l[0]) && !estFille(l[1]); });
     for (var it = 0; it < 450; it++) {
       var chaleur = 1 - it / 450;
       ids.forEach(function (id, i) {
         var P1 = pos[id];
         for (var j = i + 1; j < ids.length; j++) {
-          var P2 = pos[ids[j]], dx = P2.x - P1.x, dy = P2.y - P1.y, d = Math.hypot(dx, dy) || 0.1, min = 132;
+          var P2 = pos[ids[j]], dx = P2.x - P1.x, dy = P2.y - P1.y, d = Math.hypot(dx, dy) || 0.1, min = 132 + marge(id) + marge(ids[j]);
           if (d < min) { var f = ((min - d) / d) * 0.5; P1.x -= dx * f; P1.y -= dy * f; P2.x += dx * f; P2.y += dy * f; }
         }
         var n = nuageDe[id], ex = n.x - P1.x, ey = n.y - P1.y, de = Math.hypot(ex, ey);
         var force = de > n.r ? 0.08 : 0.012;
         P1.x += ex * force; P1.y += ey * force;
       });
-      liens.forEach(function (l) {
+      liensLibres.forEach(function (l) {
         var P1 = pos[l[0]], P2 = pos[l[1]], memeNuage = nuageDe[l[0]] === nuageDe[l[1]];
         var cible = memeNuage ? 140 : 260, k = (memeNuage ? 0.05 : 0.004) * l[2] * chaleur;
         var dx = P2.x - P1.x, dy = P2.y - P1.y, d = Math.hypot(dx, dy) || 0.1, f = ((d - cible) / d) * k;
@@ -105,6 +112,14 @@
         if (l[2] === 1 && memeNuage && P2.x - P1.x < 90) { P1.x -= 2.5 * chaleur; P2.x += 2.5 * chaleur; }
       });
     }
+    // Les sous-catégories : les filles en arc autour de leur mère (le bas reste libre pour le nom de la mère)
+    ids.forEach(function (id) {
+      var enf = D.noeuds[id].enfants || [];
+      enf.forEach(function (e, i) {
+        var a = enf.length === 1 ? -Math.PI / 2 : (-190 + (i * 200) / (enf.length - 1)) * Math.PI / 180;
+        pos[e] = { x: pos[id].x + Math.cos(a) * ORBITE, y: pos[id].y + Math.sin(a) * ORBITE };
+      });
+    });
     // Les nuages se recentrent sur leurs étoiles
     nuages.forEach(function (n) {
       var xs = n.branche.noeuds.map(function (id) { return pos[id]; });
@@ -119,7 +134,7 @@
       minX = Math.min(minX, n.x - n.r); maxX = Math.max(maxX, n.x + n.r);
       minY = Math.min(minY, n.y - n.r - 20); maxY = Math.max(maxY, n.y + n.r);
     });
-    cache = { signature: signature, pos: pos, nuages: nuages, liens: liens, x: minX - MARGE, y: minY - MARGE, l: maxX - minX + 2 * MARGE, h: maxY - minY + 2 * MARGE };
+    cache = { signature: signature, pos: pos, nuages: nuages, liens: liens, estFille: estFille, x: minX - MARGE, y: minY - MARGE, l: maxX - minX + 2 * MARGE, h: maxY - minY + 2 * MARGE };
     return cache;
   }
 
@@ -277,15 +292,19 @@
       var cx = mx - dy * courbe, cy = my + dx * courbe;
       var fleche = l[2] === 1;
       var actif = fleche ? P.estFait(l[0]) : P.estFait(l[0]) && P.estFait(l[1]);
-      svg += '<path class="c-lien' + (fleche ? " c-fleche" : " c-voir-aussi") + (actif ? " c-actif" : "") + '" data-a="' + echapper(l[0]) + '" data-b="' + echapper(l[1]) + '" d="M' + depart.x.toFixed(1) + "," + depart.y.toFixed(1) +
+      var sous = L.estFille(l[0]) || L.estFille(l[1]);
+      svg += '<path class="c-lien' + (fleche ? " c-fleche" : " c-voir-aussi") + (actif ? " c-actif" : "") + (sous ? " c-sous" : "") + '" data-a="' + echapper(l[0]) + '" data-b="' + echapper(l[1]) + '" d="M' + depart.x.toFixed(1) + "," + depart.y.toFixed(1) +
         " Q" + cx.toFixed(1) + "," + cy.toFixed(1) + " " + arrivee.x.toFixed(1) + "," + arrivee.y.toFixed(1) + '"' + (fleche ? ' marker-end="url(#c-pointe)"' : "") + "/>";
     });
 
     // Étoiles
     D.branches.forEach(function (b) {
-      b.noeuds.forEach(function (id) {
+      // Les mères d'abord (avec leur orbite), les filles ensuite, par-dessus
+      b.noeuds.filter(function (id) { return !D.noeuds[id].parent; }).concat(b.noeuds.filter(function (id) { return !!D.noeuds[id].parent; })).forEach(function (id) {
         var n = D.noeuds[id], p = L.pos[id], fait = P.estFait(id);
-        var classes = "c-noeud" + (fait ? " est-fait" : "") + (n.bientot ? " est-bientot" : "") + (id === options.depart ? " est-depart" : "") + (id === options.dernier ? " est-dernier" : "");
+        var fille = !!n.parent, enf = n.enfants || [];
+        if (fille) { svg += etoileFille(id, n, p, b, fait); return; }
+        var classes = "c-noeud" + (enf.length ? " c-mere" : "") + (fait ? " est-fait" : "") + (n.bientot ? " est-bientot" : "") + (id === options.depart ? " est-depart" : "") + (id === options.dernier ? " est-dernier" : "");
         var ls = lignes(n.titre), h = hasardDe(id);
         var gl = glyphe(p.x, p.y, RAYON + 5, cotesDe(b.couleur), 0.2 + h * 0.5, -Math.PI / 2 + h);
         svg += '<a class="' + classes + '" href="#/n/' + encodeURIComponent(id) + '" data-id="' + echapper(id) + '" style="--couleur-branche: var(--branche-' + b.couleur + ')">' +
@@ -293,6 +312,8 @@
           (id === options.depart && !fait ? '<circle class="c-depart" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (RAYON + 7) + '"/>' : "") +
           (id === options.dernier ? '<circle class="c-dernier" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (RAYON + 7) + '"/>' : "") +
           '<circle class="c-zone" cx="' + f1(p.x) + '" cy="' + f1(p.y) + '" r="' + (RAYON + 8) + '"/>' +
+          (enf.length ? '<circle class="c-orbite" cx="' + f1(p.x) + '" cy="' + f1(p.y) + '" r="' + ORBITE + '"/>' +
+            '<text class="c-badge" x="' + f1(p.x + RAYON + 8) + '" y="' + f1(p.y - RAYON - 4) + '">+' + enf.length + "</text>" : "") +
           '<g class="c-tourne" style="transform-origin: ' + f1(p.x) + "px " + f1(p.y) + 'px; animation-delay: -' + (hasardDe(id) * 60).toFixed(1) + 's">' +
           '<path class="c-glyphe-ext" d="' + gl.ext + '"/><path class="c-glyphe-int" d="' + gl.int + '"/></g>' +
           '<text class="c-titre" x="' + p.x.toFixed(1) + '" y="' + (p.y + RAYON + 20).toFixed(1) + '" text-anchor="middle">' +
@@ -300,6 +321,16 @@
       });
     });
     svg += "</svg>";
+
+    function etoileFille(id, n, p, b, fait) {
+      var h = hasardDe(id), gl = glyphe(p.x, p.y, 8, cotesDe(b.couleur), 0.2 + h * 0.5, -Math.PI / 2 + h);
+      return '<a class="c-noeud c-fille' + (fait ? " est-fait" : "") + (n.bientot ? " est-bientot" : "") + '" href="#/n/' + encodeURIComponent(id) + '" data-id="' + echapper(id) + '" tabindex="-1" style="--couleur-branche: var(--branche-' + b.couleur + ')">' +
+        "<title>" + echapper(n.titre) + (fait ? " (fait)" : n.bientot ? " (bientôt)" : "") + "</title>" +
+        '<circle class="c-zone" cx="' + f1(p.x) + '" cy="' + f1(p.y) + '" r="13"/>' +
+        '<g class="c-tourne" style="transform-origin: ' + f1(p.x) + "px " + f1(p.y) + 'px; animation-delay: -' + (h * 60).toFixed(1) + 's">' +
+        '<path class="c-glyphe-ext" d="' + gl.ext + '"/><path class="c-glyphe-int" d="' + gl.int + '"/></g>' +
+        '<text class="c-titre c-titre-fille" x="' + f1(p.x) + '" y="' + f1(p.y + 17) + '" text-anchor="middle">' + echapper(n.titre) + "</text></a>";
+    }
     var outils = '<div class="carte-outils">' +
       '<button type="button" data-carte="plus" title="Zoomer" aria-label="Zoomer">+</button>' +
       '<button type="button" data-carte="moins" title="Dézoomer" aria-label="Dézoomer">−</button>' +
@@ -310,7 +341,7 @@
       return '<button type="button" data-nuage="' + i + '" style="--couleur-branche: var(--branche-' + n.branche.couleur + ')">' + echapper(n.branche.nom) + "</button>";
     }).join("") + "</div>";
     zone.innerHTML = '<div class="carte" tabindex="0" aria-label="Carte des techniques : flèches pour se déplacer, + et − pour zoomer">' + svg + outils + aide + "</div>" + allerA;
-    naviguer(zone, L);
+    var nav = naviguer(zone, L);
 
     // Survol : on allume l'étoile, ses voisines et leurs liens, le reste s'estompe
     var racine = zone.querySelector("svg");
@@ -333,6 +364,15 @@
       n.addEventListener("focus", function () { allumer(n.getAttribute("data-id")); });
       n.addEventListener("mouseleave", eteindre);
       n.addEventListener("blur", eteindre);
+    });
+    // Clic sur une sous-catégorie fermée : on zoome dedans au lieu d'ouvrir la fiche
+    racine.querySelectorAll(".c-mere").forEach(function (m) {
+      m.addEventListener("click", function (e) {
+        if (racine.classList.contains("zoom-proche")) return;
+        e.preventDefault();
+        var p = L.pos[m.getAttribute("data-id")];
+        nav.cadrer(p.x, p.y, ORBITE + 80);
+      });
     });
   }
 
@@ -364,6 +404,9 @@
       svg.setAttribute("viewBox", [v.x, v.y, v.w, v.w * rapport()].map(function (n) { return n.toFixed(1); }).join(" "));
       var echelle = r.width / v.w;
       svg.classList.toggle("zoom-loin", echelle < 0.5);
+      var proche = v.w <= VUE_PROCHE;
+      svg.classList.toggle("zoom-proche", proche);
+      svg.querySelectorAll(".c-fille").forEach(function (a) { if (proche) a.removeAttribute("tabindex"); else a.setAttribute("tabindex", "-1"); });
       vue = { x: v.x, y: v.y, w: v.w, signature: L.signature };
     }
     function zoomer(facteur, cx, cy) {
@@ -477,6 +520,14 @@
       window.addEventListener("resize", function () { if (window.__carteAppliquer) window.__carteAppliquer(); });
     }
     window.__carteAppliquer = function () { if (document.body.contains(svg)) appliquer(); };
+    return {
+      cadrer: function (x, y, r) {
+        v = ajuster(x - r, y - r, 2 * r, 2 * r, 1);
+        v.w = Math.min(v.w, VUE_PROCHE);
+        v.x = x - v.w / 2; v.y = y - (v.w * rapport()) / 2;
+        appliquer();
+      },
+    };
   }
 
   window.Constellation = { dessiner: dessiner, glyphe: glypheSvg };

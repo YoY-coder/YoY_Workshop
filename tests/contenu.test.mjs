@@ -156,3 +156,19 @@ test("roulette : la famille d'un lot est lue, une famille inconnue est signalée
   assert.equal(b.avertissements.length, 1);
   assert.equal(b.familles.length, 6);
 });
+
+test("sous-catégories : la fille rejoint sa mère (et son thème), dans l'ordre demandé", async () => {
+  const { construireArbre, lireReglages } = await import("../outils/contenu.mjs");
+  const f = (id, t) => ({ id, texte: `---\n${t}\n---\n` });
+  const r = construireArbre([
+    f("warp", "titre: Les modes de warp\nbranche: Manipulation audio"),
+    f("b", "titre: Mode Beats\nbranche: Autre\nsous_categorie: warp\nordre: 2"),
+    f("a", "titre: Mode Complex\nsous_categorie: Les modes de warp\nordre: 1"),
+    f("x", "titre: X\nsous_categorie: b"),
+  ], lireReglages(""));
+  assert.deepEqual(r.noeuds.warp.enfants, ["a", "b"]);
+  assert.equal(r.noeuds.b.parent, "warp");
+  assert.equal(r.noeuds.b.branche, "Manipulation audio");
+  assert.equal(r.noeuds.x.parent, null);
+  assert.ok(r.avertissements.some((a) => a.includes("x.md")));
+});

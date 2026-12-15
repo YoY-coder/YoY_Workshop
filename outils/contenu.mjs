@@ -252,6 +252,9 @@ export function lireNoeud(id, texte) {
     branche: champs.branche || "Sans branche",
     prerequisTexte: enListe(champs.prerequis),
     liensTexte: enListe(champs.liens || champs.voir_aussi),
+    // Sous-catégorie : la technique « mère » dans laquelle on zoome sur la carte (ex. Les modes de warp)
+    parentTexte: String(enListe(champs.sous_categorie || champs.dans)[0] || "").trim(),
+    ordre: champs.ordre !== undefined && champs.ordre !== "" && Number.isFinite(Number(champs.ordre)) ? Number(champs.ordre) : 1000,
     // Mots-clés pour la barre de recherche (vital, kick, ableton…)
     tags: [...new Set(enListe(champs.tags).map((t) => String(t).trim()).filter(Boolean))],
     video: videoId ? { id: videoId, debut: debutVideo(lienVideo) } : null,
@@ -299,6 +302,35 @@ export function construireArbre(fichiers, reglages) {
     }
     delete n.prerequisTexte;
   }
+
+  // Sous-catégories : un seul niveau (une technique « mère » et ses techniques « filles »)
+  for (const n of noeuds) {
+    n.parent = null;
+    n.enfants = [];
+  }
+  const parIdTmp = new Map(noeuds.map((n) => [n.id, n]));
+  for (const n of noeuds) {
+    const t = n.parentTexte;
+    delete n.parentTexte;
+    if (!t) continue;
+    const cible = parCle.get(normaliser(t.replace(/\.md$/i, "")));
+    if (!cible) avertissements.push(`${n.id}.md : la sous-catégorie « ${t} » ne correspond à aucun nœud (ignorée)`);
+    else if (cible === n.id) avertissements.push(`${n.id}.md : un nœud ne peut pas être sa propre sous-catégorie (ignorée)`);
+    else n.parent = cible;
+  }
+  for (const n of noeuds) {
+    if (n.parent && parIdTmp.get(n.parent).parent) {
+      avertissements.push(`${n.id}.md : « ${n.parent} » est déjà dans une sous-catégorie, on ne peut pas en empiler deux (ignorée)`);
+      n.parent = null;
+    }
+  }
+  for (const n of noeuds) {
+    if (!n.parent) continue;
+    const mere = parIdTmp.get(n.parent);
+    mere.enfants.push(n.id);
+    n.branche = mere.branche; // une technique fille vit dans le même thème que sa mère
+  }
+  for (const n of noeuds) n.enfants.sort((a, b) => parIdTmp.get(a).ordre - parIdTmp.get(b).ordre || ordreTitre(parIdTmp.get(a), parIdTmp.get(b)));
 
   // Liens « voir aussi » : sans ordre, dans les deux sens
   const voirAussi = new Map(noeuds.map((n) => [n.id, new Set()]));

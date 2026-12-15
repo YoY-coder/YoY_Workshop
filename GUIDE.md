@@ -101,6 +101,11 @@ Champ **Voir aussi**, dans **une seule** des deux techniques (le lien marche dan
   garde-les ou enlève-les.
 
 La fiche d'une technique affiche tout seul « Avant », « Ensuite » et « Voir aussi ».
+
+**Les sous-catégories** (ex. « Les modes de warp » et ses 5 modes). Sur la carte, une technique « mère » porte un petit **+5** :
+un clic dessus zoome et fait apparaître ses techniques « filles » en arc autour d'elle (un second clic ouvre sa fiche).
+Pour ranger une technique dedans : champ **Dans la sous-catégorie** ▸ choisis la mère, et éventuellement **Ordre dans la sous-catégorie** (1, 2, 3…).
+Un seul niveau : une fille ne peut pas avoir elle-même des filles.
 La position des étoiles sur la carte se calcule toute seule : pas besoin de la régler.
 
 **Naviguer dans la carte** : glisser pour se déplacer, molette (ou pincement à deux doigts) pour zoomer,

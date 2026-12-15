@@ -164,8 +164,10 @@
         '<span class="liste-compte">' + faits + "/" + b.noeuds.length + "</span></h2><ol>";
       b.noeuds.forEach(function (id) {
         var n = D.noeuds[id];
+        if (n.parent) return; // affichée sous sa sous-catégorie
         var avant = n.prerequis.map(function (p) { return D.noeuds[p].titre; });
-        html += "<li>" + puce(id) + (avant.length ? '<span class="liste-avant">après : ' + echapper(avant.join(", ")) + "</span>" : "") + "</li>";
+        html += "<li>" + puce(id) + (avant.length ? '<span class="liste-avant">après : ' + echapper(avant.join(", ")) + "</span>" : "") +
+          ((n.enfants || []).length ? '<ol class="liste-sous">' + n.enfants.map(function (e) { return "<li>" + puce(e) + "</li>"; }).join("") + "</ol>" : "") + "</li>";
       });
       html += "</ol></div>";
     });
@@ -186,7 +188,8 @@
     var manquants = n.prerequis.filter(function (p) { return !P.estFait(p); });
 
     var html = '<article class="fiche" style="--couleur-branche: var(--branche-' + b.couleur + ')">';
-    html += '<nav class="fiche-nav"><a href="#/">← Toutes les techniques</a><span class="fiche-branche">' + echapper(b.nom) + "</span></nav>";
+    html += '<nav class="fiche-nav"><a href="#/">← Toutes les techniques</a><span class="fiche-branche">' + echapper(b.nom) +
+      (n.parent ? ' › <a class="fiche-nav-mere" href="' + lienNoeud(n.parent) + '">' + echapper(D.noeuds[n.parent].titre) + "</a>" : "") + "</span></nav>";
     html += '<h1 class="fiche-titre' + (fait ? " est-fait" : "") + '">' + window.Constellation.glyphe(id, b.couleur, "fiche-glyphe") + "<span>" + echapper(n.titre) + "</span>" + (n.bientot ? ' <span class="etiquette">bientôt</span>' : "") + "</h1>";
     if (n.tags && n.tags.length) html += '<p class="tags fiche-tags">' + listeTags(n.tags) + "</p>";
 
@@ -205,6 +208,9 @@
       html += '<div class="video video-vide"><span>Vidéo bientôt</span></div>';
     }
 
+    if ((n.enfants || []).length) {
+      html += '<section class="bloc"><h2>Dans cette sous-catégorie</h2><div class="fiche-sous">' + n.enfants.map(function (e) { return puce(e); }).join("") + "</div></section>";
+    }
     if (n.bientot) html += '<p class="fiche-bientot">Cette fiche arrive bientôt. En attendant, regarde les nœuds autour.</p>';
     if (n.tip) html += '<section class="bloc bloc-tip"><h2>Tip</h2><div class="texte">' + n.tip + "</div></section>";
     if (n.telechargements.length) {
