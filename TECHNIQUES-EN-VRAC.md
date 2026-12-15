@@ -8,7 +8,7 @@ Tu peux aussi écrire directement dans ce fichier sur GitHub (crayon ✏️).
 
 | Idée | Famille pressentie | Notes | Ajoutée le |
 |---|---|---|---|
-| | | | |
+| Reverb reverse | Audio, transitions et sample pack | Reverb inversée : la queue de reverb qui monte avant le son (transitions, entrées de voix ou de lead). | 15/12/2026 |
 
 ## Déjà passées sur le site (en « bientôt »)
 
