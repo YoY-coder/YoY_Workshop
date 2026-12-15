@@ -77,7 +77,6 @@
     var p = lecteur.play();
     if (p && p.catch) p.catch(function () {});
   });
-  window.addEventListener("hashchange", arreterEcoute);
 
   /** Une carte de la bande qui défile : on ne voit que la rareté (suspense) */
   function carte(rarete) {
@@ -139,15 +138,16 @@
       '<div id="zone-resultat">' + (dernierGain ? blocResultat(dernierGain) : "") + "</div>";
     if (toutGagne) html += '<p class="machine-info">Tu as déjà tout gagné ! De nouveaux lots arrivent bientôt.</p>';
     else if (s.tickets < 1) html += '<p class="machine-info">Plus de ticket pour l’instant. Avance dans l’arbre pour en gagner.</p>';
-    // Chances réelles : seulement les familles qui ont des lots, ramenées sur 100
-    var actives = raretes().filter(function (r) { return r.lots.length; });
-    var totalChances = actives.reduce(function (t, r) { return t + r.chance; }, 0) || 1;
+    // Chances réelles du prochain tirage : seulement les raretés où il reste des lots à gagner
+    var chances = J.chances(P.instantane(), D.roulette);
     var premiere = raretes()[0];
-    html += '<p class="chances">Chances : ' + actives.map(function (r) {
-      var pc = (100 * r.chance) / totalChances;
-      return '<span class="rarete-' + r.id + '">' + echapper(r.nom) + " " + (pc >= 10 || pc === Math.round(pc) ? Math.round(pc) : pc.toFixed(1)) + " %</span>";
-    }).join(" · ") +
-      (premiere && premiere.lots.length && actives.length > 1 ? " · au moins un lot plus rare que « " + echapper(premiere.nom) + " » tous les " + D.roulette.garantie + " tirages" : "") + "</p>";
+    if (chances.length) {
+      html += '<p class="chances">Chances : ' + chances.map(function (c) {
+        var r = c.rarete, pc = c.pourcent;
+        return '<span class="rarete-' + r.id + '">' + echapper(r.nom) + " " + (pc >= 10 || pc === Math.round(pc) ? Math.round(pc) : pc.toFixed(1)) + " %</span>";
+      }).join(" · ") +
+        (chances[0].rarete === premiere && chances.length > 1 ? " · au moins un lot plus rare que « " + echapper(premiere.nom) + " » tous les " + D.roulette.garantie + " tirages" : "") + "</p>";
+    }
     html += "</div>";
 
     // Comment gagner
@@ -219,6 +219,12 @@
       fini = true;
       enCours = false;
       dernierGain = gain;
+      // Partie sur une autre page pendant le tirage : on n'y touche pas, le gain s'affichera au retour.
+      // Déjà revenue sur la Roulette : la page a été redessinée, on y ajoute le gain.
+      if (!bandeEl.isConnected) {
+        if (document.getElementById("bande")) afficher(main);
+        return;
+      }
       var gagnante = bandeEl.children[POSITION_GAGNANTE];
       if (gagnante) gagnante.classList.add("est-gagnante");
       afficherApresTirage(main);
@@ -244,6 +250,8 @@
 
   window.PageRoulette = {
     afficher: afficher,
+    /** À appeler quand on quitte la page : coupe l'aperçu en cours */
+    arreterEcoute: arreterEcoute,
     /** Vrai pendant l'animation : la page ne doit pas être redessinée */
     enCours: function () { return enCours; },
     existe: function () { return nbLots() > 0; },

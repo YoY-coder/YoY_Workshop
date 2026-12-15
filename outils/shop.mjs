@@ -40,12 +40,12 @@ export function lirePack(id, texte) {
   return {
     pack: {
       id,
-      titre: champs.titre || id,
+      titre: String(champs.titre || id), // « titre: 808 » est lu comme un nombre
       prix: prix.texte,
       gratuit: prix.gratuit,
       image: image.lien,
-      details: champs.contenu || champs.details || "",
-      categorie: champs.categorie || "",
+      details: String(champs.contenu || champs.details || ""),
+      categorie: String(champs.categorie || ""),
       telechargement,
       gumroad,
       noeudsTexte: enListe(champs.noeuds || champs.techniques),

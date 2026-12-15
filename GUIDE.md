@@ -4,7 +4,7 @@ Deux façons de modifier le site, sans rien installer :
 
 - **L'espace admin** (le plus simple) : des formulaires en français, à l'adresse
   **https://yoy-coder.github.io/YoY_Workshop/admin/**. C'est ce qu'on utilise dans tout ce guide.
-- **Les fichiers sur GitHub**, à la main (voir la fin de chaque partie et la partie 13).
+- **Les fichiers sur GitHub**, à la main (voir la fin de chaque partie et la partie 14).
 
 Dans les deux cas, chaque modification enregistrée met le site en ligne à jour tout seul en **une à deux minutes**.
 
@@ -179,7 +179,7 @@ Retirer un pack : ouvre-le ▸ **Supprimer**.
 ## 7. La Toolbox : les outils pour avancer
 
 Même principe que le Shop, en plus simple : une liste d'outils gratuits rangés par catégorie.
-L'onglet **Toolbox** apparaît dès qu'il y a au moins un outil.
+L'onglet **Toolbox** est toujours dans le menu ; sans outil, il affiche « bientôt ».
 
 Admin ▸ **Toolbox** ▸ **Nouveau**, remplis, **Enregistrer**.
 
@@ -225,13 +225,12 @@ Admin ▸ **Roulette** ▸ choisis la rareté (Commun, Rare, Épique, Légendair
     Preset Vital (dégradé bleu-violet). Dans l'admin : le menu « Famille » de chaque lot.
 - Pour un fichier son (.wav, .mp3…), un bouton **▶ Écouter** permet d'en écouter un aperçu, directement depuis
   Dropbox, sans le télécharger.
-- Les chances sont des **poids** : seules les raretés qui ont des lots comptent, et le site les ramène sur 100.
-  permet d'en écouter un aperçu, directement depuis Dropbox, sans le télécharger.
+- Les chances sont des **poids** : seules les raretés où il reste des lots à gagner comptent, et le site les ramène sur 100.
 - Les familles sans lot n'apparaissent pas dans la roulette : leurs chances sont réparties entre les autres.
 - **Ne change pas le lien d'un lot** une fois en ligne : c'est lui qui sert à reconnaître le lot dans les collections.
   Le nom, lui, peut changer sans souci.
 - **Retirer un lot** : supprime-le de la liste. Il disparaît aussi des collections.
-- L'onglet **🎟 Roulette** et la jauge de niveau en haut n'apparaissent que s'il y a au moins un lot.
+- L'onglet **◈ Roulette** et la jauge de niveau en haut n'apparaissent que s'il y a au moins un lot.
 
 **Régler les chances, les noms et les titres de niveau** : admin ▸ **Réglages**. Chaque rareté a un nom affiché
 et une chance en % (Rare : 38 %). Le « filet de sécurité » garantit au moins un lot Rare ou mieux tous les 10 tirages.

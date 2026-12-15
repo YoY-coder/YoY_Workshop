@@ -1,6 +1,7 @@
 /* Mise en page. Les couleurs et polices sont dans apparence.css (à la racine du projet). */
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0;
@@ -33,7 +34,7 @@ main { flex: 1; outline: none; }
   border-bottom: 1px solid var(--bordure);
 }
 .entete-gauche { display: flex; align-items: center; gap: 8px 22px; flex-wrap: wrap; }
-.entete-onglets { display: flex; gap: 4px; }
+.entete-onglets { display: flex; flex-wrap: wrap; gap: 4px; }
 .entete-onglets a { color: var(--texte-doux); text-decoration: none; padding: 5px 10px; border-radius: var(--arrondi); font-size: .92rem; }
 .entete-onglets a:hover { color: var(--texte); background: var(--fond-carte); }
 .entete-onglets a.est-actif { color: var(--texte); background: var(--fond-carte-survol); }
@@ -349,7 +350,7 @@ a.raccourci:hover { background: var(--fond-carte-survol); }
 }
 
 /* Pages libres (dossier pages/, modifiables depuis l'admin) */
-.page-libre { max-width: 760px; margin: 0 auto; }
+.page-libre { max-width: 820px; margin: 0 auto; padding: 20px clamp(14px, 4vw, 32px) 40px; }
 .page-libre .texte { line-height: 1.65; }
 .page-libre .texte .video { margin: 18px 0; }
 

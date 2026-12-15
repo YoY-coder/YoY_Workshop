@@ -382,6 +382,13 @@
   // ------------------------------------------------------------------
   var vue = null;
 
+  // Le doigt ou la souris peut sortir de la carte : on les suit sur toute la fenêtre.
+  // Posé une seule fois, pour la carte affichée (elle est redessinée à chaque visite).
+  var gestes = null; // { bouger, lacher } de la carte affichée
+  window.addEventListener("pointermove", function (e) { if (gestes) gestes.bouger(e); });
+  window.addEventListener("pointerup", function (e) { if (gestes) gestes.lacher(e); });
+  window.addEventListener("pointercancel", function (e) { if (gestes) gestes.lacher(e); });
+
   function naviguer(zone, L) {
     var carte = zone.querySelector(".carte");
     var svg = carte.querySelector("svg");
@@ -443,7 +450,7 @@
       ecartAvant = null; milieuAvant = null;
       carte.classList.add("en-deplacement");
     });
-    window.addEventListener("pointermove", function (e) {
+    function bouger(e) {
       var p = pointeurs[e.pointerId];
       if (!p) return;
       var ps = liste();
@@ -462,18 +469,17 @@
         }
         ecartAvant = ecart; milieuAvant = milieu;
       }
-    });
+    }
     function lacher(e) {
       if (!pointeurs[e.pointerId]) return;
       delete pointeurs[e.pointerId];
       ecartAvant = null; milieuAvant = null;
       if (!liste().length) carte.classList.remove("en-deplacement");
     }
-    window.addEventListener("pointerup", lacher);
-    window.addEventListener("pointercancel", lacher);
-    // Après un glissé, le clic ne doit pas ouvrir la fiche
+    gestes = { bouger: bouger, lacher: lacher };
+    // Après un glissé, le clic ne doit pas ouvrir la fiche (detail vaut 0 pour la touche Entrée : elle, oui)
     svg.addEventListener("click", function (e) {
-      if (bouge > 8) { e.preventDefault(); e.stopPropagation(); }
+      if (bouge > 8 && e.detail !== 0) { e.preventDefault(); e.stopPropagation(); }
     }, true);
     svg.addEventListener("dblclick", function (e) { e.preventDefault(); zoomer(1.8, e.clientX, e.clientY); });
 

@@ -92,6 +92,24 @@
     };
   }
 
+  /** Les raretés où il reste des lots à gagner, avec ces lots */
+  function raretesRestantes(etat, roulette) {
+    var possedes = {};
+    etat.tirages.forEach(function (t) { possedes[t.lot] = true; });
+    return roulette.raretes.map(function (r) {
+      return { rarete: r, lots: r.lots.filter(function (l) { return !possedes[l.id]; }) };
+    }).filter(function (c) { return c.lots.length > 0; });
+  }
+
+  /** Les chances du prochain tirage, ramenées sur 100 (hors filet de sécurité) : [{ rarete, pourcent }] */
+  function chances(etat, roulette) {
+    var restantes = raretesRestantes(etat, roulette);
+    var total = restantes.reduce(function (s, c) { return s + c.rarete.chance; }, 0);
+    return restantes.map(function (c) {
+      return { rarete: c.rarete, pourcent: total > 0 ? (100 * c.rarete.chance) / total : 100 / restantes.length };
+    });
+  }
+
   /**
    * Tire un lot. Renvoie { rarete, lot } ou null si tout a déjà été gagné.
    * - pas de doublon tant qu'il reste des lots jamais gagnés ;
@@ -100,12 +118,7 @@
    */
   function tirer(etat, roulette, alea) {
     alea = alea || Math.random;
-    var possedes = {};
-    etat.tirages.forEach(function (t) { possedes[t.lot] = true; });
-
-    var candidates = roulette.raretes.map(function (r) {
-      return { rarete: r, lots: r.lots.filter(function (l) { return !possedes[l.id]; }) };
-    }).filter(function (c) { return c.lots.length > 0; });
+    var candidates = raretesRestantes(etat, roulette);
     if (!candidates.length) return null;
 
     var plusCourante = roulette.raretes[0] && roulette.raretes[0].id;
@@ -131,5 +144,5 @@
     return { rarete: choisie.rarete, lot: lot };
   }
 
-  window.Jeu = { BAREME: BAREME, seuil: seuil, niveauPour: niveauPour, stats: stats, tirer: tirer, tousLesLots: tousLesLots };
+  window.Jeu = { BAREME: BAREME, seuil: seuil, niveauPour: niveauPour, stats: stats, chances: chances, tirer: tirer, tousLesLots: tousLesLots };
 })();

@@ -45,7 +45,11 @@ export function lireLigneLot(ligne) {
   if (!l || l.startsWith("#")) return null;
   const morceaux = l.split("|").map((x) => x.trim());
   const cible = morceaux.length > 1 ? morceaux.at(-1) : morceaux[0];
-  const nom = morceaux.length > 1 ? morceaux.slice(0, -1).join(" | ") : "";
+  return creerLot(morceaux.length > 1 ? morceaux.slice(0, -1).join(" | ") : "", cible);
+}
+
+/** Un nom et un lien (adresse https ou fichier du dossier fichiers/) -> lot */
+function creerLot(nom, cible) {
   const externe = /^https?:\/\//i.test(cible);
   if (!externe) {
     const local = cible.replace(/^\/?(fichiers\/)?/, "");
@@ -75,22 +79,26 @@ export function construireButin(textes, reglages) {
     // Forme admin : une liste d'objets { nom, lien, famille } ; ancienne forme : du texte, une ligne par lot
     const source = textes[r.id];
     const entrees = Array.isArray(source)
-      ? source.map((l) => ({ ligne: l && l.lien ? `${String(l.nom || "").replace(/\|/g, "/")} | ${l.lien}` : "", famille: l && l.famille }))
-      : String(source || "").replace(/\r\n?/g, "\n").split("\n").map((ligne) => ({ ligne, famille: null }));
-    entrees.forEach(({ ligne, famille }, i) => {
-      const lot = lireLigneLot(ligne);
+      ? source.map((l, i) => ({
+        lot: l && l.lien ? creerLot(String(l.nom || "").trim(), String(l.lien).trim()) : null,
+        famille: l && l.famille, ou: `butin/${r.id}.yml lot ${i + 1}`,
+      }))
+      : String(source || "").replace(/\r\n?/g, "\n").split("\n").map((ligne, i) => ({
+        lot: lireLigneLot(ligne), famille: null, ou: `butin/${r.id}.txt ligne ${i + 1}`,
+      }));
+    entrees.forEach(({ lot, famille, ou }) => {
       if (!lot) return;
       if (vus.has(lot.id)) {
-        avertissements.push(`butin/${r.id}.txt ligne ${i + 1} : ce lien est déjà utilisé (${vus.get(lot.id)}), ligne ignorée`);
+        avertissements.push(`${ou} : ce lien est déjà utilisé (${vus.get(lot.id)}), lot ignoré`);
         return;
       }
-      vus.set(lot.id, `butin/${r.id}.txt ligne ${i + 1}`);
-      if (lot.fichierLocal) fichiersLocaux.push({ source: `butin/${r.id}.txt ligne ${i + 1}`, fichier: lot.fichierLocal });
+      vus.set(lot.id, ou);
+      if (lot.fichierLocal) fichiersLocaux.push({ source: ou, fichier: lot.fichierLocal });
       delete lot.fichierLocal;
       const f = famille ? String(famille).trim().toLowerCase() : "";
       if (f) {
         if (FAMILLES.some((x) => x.id === f)) lot.famille = f;
-        else avertissements.push(`butin/${r.id} lot ${i + 1} : famille « ${famille} » inconnue (${FAMILLES.map((x) => x.id).join(", ")})`);
+        else avertissements.push(`${ou} : famille « ${famille} » inconnue (${FAMILLES.map((x) => x.id).join(", ")})`);
       }
       lots.push(lot);
     });

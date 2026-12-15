@@ -4,7 +4,7 @@
 
 import { createServer } from "node:http";
 import { readFileSync, existsSync, statSync, watch, mkdirSync } from "node:fs";
-import { join, dirname, extname, normalize } from "node:path";
+import { join, dirname, extname, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { construire } from "./construire.mjs";
 
@@ -44,14 +44,19 @@ for (const f of ["reglages.yml", "apparence.css"]) {
 }
 
 createServer((req, res) => {
-  const chemin = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  let chemin;
+  try {
+    chemin = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  } catch {
+    return res.writeHead(400, { "content-type": "text/plain; charset=utf-8" }).end("Adresse illisible");
+  }
   let fichier = normalize(join(dist, chemin));
-  if (!fichier.startsWith(dist)) return res.writeHead(403).end();
+  if (fichier !== dist && !fichier.startsWith(dist + sep)) return res.writeHead(403).end();
   if (existsSync(fichier) && statSync(fichier).isDirectory()) fichier = join(fichier, "index.html");
   if (!existsSync(fichier)) return res.writeHead(404, { "content-type": "text/plain; charset=utf-8" }).end("Introuvable");
   res.writeHead(200, { "content-type": types[extname(fichier).toLowerCase()] || "application/octet-stream", "cache-control": "no-store" });
   res.end(readFileSync(fichier));
-}).listen(port, () => {
+}).listen(port, "127.0.0.1", () => {
   console.log(`\nLe site tourne : ouvre http://localhost:${port} dans ton navigateur.`);
   console.log("Pour l'arrêter : Ctrl + C dans cette fenêtre.\n");
 });
