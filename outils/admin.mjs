@@ -82,6 +82,8 @@ export function configAdmin({ depot, branches }) {
             hint: "Pour créer un nouveau thème : ajoute-le d'abord dans Réglages ▸ Ordre des thèmes, puis attends la mise à jour du site (1 minute)." },
           relation({ name: "prerequis", label: "À voir avant (flèche)" }, "Seulement si c'est vraiment nécessaire."),
           relation({ name: "liens", label: "Voir aussi (pointillés)" }, "Techniques proches, sans ordre. Pas besoin de remettre le lien dans l'autre fiche."),
+          { name: "tags", label: "Tags", widget: "list", required: false,
+            hint: "Mots-clés pour la barre de recherche : vital, kick, ableton… Un tag par ligne, en minuscules." },
           { name: "video", label: "Vidéo YouTube", widget: "string", required: false, hint: "Le lien copié depuis YouTube (bouton Partager). Vide = « Vidéo bientôt »." },
           { name: "telechargements", label: "Téléchargements", label_singular: "téléchargement", widget: "list", required: false, summary: "{{fields.nom}}",
             fields: [
@@ -152,10 +154,6 @@ export function configAdmin({ depot, branches }) {
           fields: [
             { name: "nom_du_site", label: "Nom du site", widget: "string" },
             { name: "sous_titre", label: "Phrase d'accueil", widget: "text", required: false },
-            { name: "formulaire_lien", label: "« Il me manque un truc » : lien Google Form", widget: "string", required: false, hint: "Passe en priorité sur l'e-mail." },
-            { name: "formulaire_email", label: "« Il me manque un truc » : e-mail", widget: "string", required: false },
-            { name: "formulaire_sujet", label: "Sujet de l'e-mail", widget: "string", required: false },
-            { name: "texte_du_lien", label: "Texte du bouton « Il me manque un truc »", widget: "string", required: false },
             { name: "ordre_des_branches", label: "Ordre des thèmes (nuages)", label_singular: "thème", widget: "list", field: { name: "theme", label: "Thème", widget: "string" }, hint: "Le premier est mis en avant comme point de départ." },
             { name: "toolbox_titre", label: "Nom de l'onglet Toolbox", widget: "string", required: false },
             { name: "toolbox_intro", label: "Phrase d'accueil de la Toolbox", widget: "text", required: false },

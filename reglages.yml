@@ -1,10 +1,6 @@
 # RÉGLAGES DU SITE : le plus simple est de les modifier dans l'espace admin (onglet Réglages).
 nom_du_site: YoY Workshop
 sous_titre: "Sound design, mix, compo et workflow sur Ableton : les techniques des masterclass, à explorer dans l'ordre qu'on veut."
-formulaire_lien:
-formulaire_email: ton-adresse@exemple.fr
-formulaire_sujet: "YoY Workshop : il me manque un truc"
-texte_du_lien: Il me manque un truc
 shop_titre: Shop
 shop_intro: Mes packs de samples, à télécharger. Presque tout est gratuit pour les participants aux masterclass ; si tu veux soutenir, le lien Gumroad est là.
 toolbox_titre: Toolbox

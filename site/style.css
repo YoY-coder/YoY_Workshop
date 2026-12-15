@@ -241,8 +241,8 @@ a.raccourci:hover { background: var(--fond-carte-survol); }
 .pack-mini-titre { color: var(--texte); font-weight: 600; text-decoration: none; }
 
 /* --- Toolbox --- */
-.toolbox { max-width: 900px; margin: 0 auto; padding: 24px clamp(12px, 3vw, 32px) 40px; }
-.toolbox .accroche { margin-top: 8px; }
+.toolbox, .recherche-page { max-width: 900px; margin: 0 auto; padding: 24px clamp(12px, 3vw, 32px) 40px; }
+.toolbox .accroche, .recherche-page .accroche { margin-top: 8px; }
 .outils-categorie h2 { font-size: .85rem; color: var(--texte-doux); text-transform: uppercase; letter-spacing: .06em; margin: 26px 0 10px; }
 .outils { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .outil { display: flex; align-items: center; gap: 14px; background: var(--fond-carte); border: 1px solid var(--bordure); border-radius: var(--arrondi); padding: 12px 14px; }
@@ -505,3 +505,34 @@ h1, h2, h3 { font-weight: 500; letter-spacing: .01em; }
 .collection-lot { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px; min-width: 0; }
 .resultat-famille { font-family: var(--police-titres); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--couleur-rarete); }
 .resultat .resultat-rarete { color: var(--couleur-niveau, var(--couleur-rarete)); border: 1px solid currentColor; padding: 2px 8px; }
+
+/* --- Barre de recherche (en-tête) et page de résultats --- */
+.recherche { margin: 0; }
+.recherche input {
+  width: clamp(150px, 22vw, 280px); padding: 7px 12px 7px 30px;
+  border: 1px solid var(--bordure); border-radius: var(--arrondi);
+  background: var(--fond-carte) no-repeat 10px 50% / 13px 13px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%238e979f' stroke-width='2'%3E%3Ccircle cx='6.5' cy='6.5' r='5'/%3E%3Cpath d='M10.5 10.5 15 15'/%3E%3C/svg%3E");
+  color: var(--texte); font: inherit; font-size: .88rem;
+}
+.recherche input::placeholder { color: var(--texte-doux); }
+.recherche input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 14px var(--lueur); }
+.page-seule .recherche { display: none !important; }
+@media (max-width: 760px) {
+  .entete-actions { width: 100%; }
+  .recherche { flex: 1; }
+  .recherche input { width: 100%; }
+}
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.fiche-tags { margin: -4px 0 16px; }
+.tag {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px;
+  border: 1px solid var(--bordure); border-radius: var(--arrondi);
+  color: var(--texte-doux); font-size: .78rem; text-decoration: none; white-space: nowrap;
+}
+.tag:hover { border-color: var(--accent); color: var(--accent); }
+.tag-nombre { color: var(--accent); font-size: .7rem; }
+.recherche-resultats { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.recherche-resultats li { display: grid; gap: 6px; }
+.recherche-resultats .tags { padding-left: 4px; }

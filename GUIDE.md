@@ -45,7 +45,7 @@ Ton navigateur s'en souvient : les fois suivantes, tu arrives directement dans l
 | **Toolbox** | Les outils gratuits. |
 | **Shop** | Les packs de samples. |
 | **Roulette** | Les lots à gagner, par rareté. |
-| **Réglages** | Nom du site, phrases d'accueil, lien « Il me manque un truc », chances de la roulette, titres de niveau, ordre des thèmes. |
+| **Réglages** | Nom du site, phrases d'accueil, chances de la roulette, titres de niveau, ordre des thèmes. |
 | **Médias** (icône image) | Les fichiers envoyés dans `fichiers/` (images, presets…). |
 
 Le geste de base : ouvre un onglet, clique sur un élément (ou **Nouveau**), remplis, puis **Enregistrer**.
@@ -248,19 +248,23 @@ Supprimer la page enlève l'onglet.
 
 ---
 
-## 10. Changer le nom du site, le lien « Il me manque un truc », l'ordre des thèmes
+## 10. Changer le nom du site, l'ordre des thèmes
 
 Admin ▸ **Réglages** (sur GitHub : le fichier `reglages.yml`).
 
 - **Nom du site** : en haut de la page et dans l'onglet du navigateur.
-- **Lien d'un formulaire** : colle le lien de ton Google Form (il passe en priorité).
-- **E-mail** : sinon, ton adresse : le lien ouvrira la messagerie de la personne.
-  **⚠ Pour l'instant c'est une adresse bidon (`ton-adresse@exemple.fr`) : à remplacer.**
 - Noms et phrases d'accueil du Shop, de la Toolbox et de la Roulette.
 - **Ordre des thèmes** : le premier est mis en avant comme « point de départ ».
 
-Créer un Google Form : [forms.google.com](https://forms.google.com) ▸ **Vierge** ▸ une question
-« Qu'est-ce qui te manque ? » (paragraphe) ▸ bouton **Envoyer** ▸ onglet du lien 🔗 ▸ **Copier**.
+### La barre de recherche et les tags
+
+La barre en haut du site cherche dans les titres, les **tags**, les thèmes et les textes des fiches,
+et dans les outils de la Toolbox. Pas besoin des accents : « synthese » trouve « Synthèse ».
+
+Les tags se règlent fiche par fiche : admin ▸ **Techniques** ▸ la fiche ▸ **Tags** ▸ **Ajouter**,
+un mot par ligne, en minuscules (`vital`, `kick`, `ableton`…). Ils s'affichent sous le titre de la fiche :
+un clic sur un tag montre toutes les fiches qui l'ont. Écris un même tag toujours pareil
+(`aléatoire` partout, pas `random` ici et `aléatoire` là).
 
 ---
 

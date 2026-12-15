@@ -45,15 +45,11 @@
     try { localStorage.setItem(CLE_VUE, v); } catch (e) { /* rien */ }
     afficher();
   }
-  function lienDemande(titreFiche) {
-    var d = D.site.demande;
-    if (!d) return "";
-    if (titreFiche && d.indexOf("mailto:") === 0) {
-      return d.replace(/subject=([^&]*)/, function (_, s) {
-        return "subject=" + s + encodeURIComponent(" (fiche : " + titreFiche + ")");
-      });
-    }
-    return d;
+  function lienTag(t) {
+    return "#/recherche/" + encodeURIComponent(t);
+  }
+  function listeTags(tags) {
+    return tags.map(function (t) { return '<a class="tag" href="' + lienTag(t.tag || t) + '">#' + echapper(t.tag || t) + (t.nombre ? ' <span class="tag-nombre">' + t.nombre + "</span>" : "") + "</a>"; }).join("");
   }
 
   // ------------------------------------------------------------------
@@ -192,6 +188,7 @@
     var html = '<article class="fiche" style="--couleur-branche: var(--branche-' + b.couleur + ')">';
     html += '<nav class="fiche-nav"><a href="#/">← Toutes les techniques</a><span class="fiche-branche">' + echapper(b.nom) + "</span></nav>";
     html += '<h1 class="fiche-titre' + (fait ? " est-fait" : "") + '">' + window.Constellation.glyphe(id, b.couleur, "fiche-glyphe") + "<span>" + echapper(n.titre) + "</span>" + (n.bientot ? ' <span class="etiquette">bientôt</span>' : "") + "</h1>";
+    if (n.tags && n.tags.length) html += '<p class="tags fiche-tags">' + listeTags(n.tags) + "</p>";
 
     if (manquants.length) {
       html += '<div class="alerte" role="note"><strong>Conseillé de voir avant :</strong> ' +
@@ -247,8 +244,6 @@
     html += "</div>";
 
     html += '<div class="fiche-bas"><button type="button" class="bouton bouton-discret" data-hasard="tous">↯ Une autre au hasard</button>';
-    var d = lienDemande(n.titre);
-    if (d) html += '<a class="lien-discret" href="' + echapper(d) + '" target="_blank" rel="noopener">Il manque quelque chose sur cette fiche ?</a>';
     html += "</div></article>";
 
     main.innerHTML = html;
@@ -363,6 +358,52 @@
   }
 
   // ------------------------------------------------------------------
+  // La recherche
+  // ------------------------------------------------------------------
+  var S = window.Recherche;
+  var indexRecherche = S.indexer({ noeuds: D.noeuds, branches: D.branches, outils: outils });
+
+  function pageRecherche(q) {
+    var res = S.chercher(indexRecherche, q);
+    var techniques = res.filter(function (r) { return r.type === "noeud"; });
+    var outilsTrouves = res.filter(function (r) { return r.type === "outil"; }).map(function (r) {
+      return outils.filter(function (o) { return o.id === r.id; })[0];
+    });
+    var html = '<section class="recherche-page"><h1 class="titre-section">Recherche</h1>';
+    if (!q.trim()) {
+      html += '<p class="accroche">Tape un mot dans la barre en haut, ou choisis un tag.</p>';
+    } else if (!res.length) {
+      html += '<p class="accroche">Rien trouvé pour « ' + echapper(q.trim()) + " ». Essaie un autre mot, ou un tag ci-dessous.</p>";
+    } else {
+      html += '<p class="accroche">' + res.length + " résultat" + (res.length > 1 ? "s" : "") + " pour « " + echapper(q.trim()) + " »</p>";
+    }
+    if (techniques.length) {
+      html += '<section class="bloc"><h2>Techniques</h2><ul class="recherche-resultats">' + techniques.map(function (r) {
+        var n = D.noeuds[r.id];
+        return "<li>" + puce(r.id, true) + (n.tags && n.tags.length ? '<span class="tags">' + listeTags(n.tags) + "</span>" : "") + "</li>";
+      }).join("") + "</ul></section>";
+    }
+    if (outilsTrouves.length) {
+      html += '<section class="bloc"><h2>Dans la ' + echapper(D.site.toolboxTitre) + '</h2><ul class="telechargements">' + outilsTrouves.map(function (o) {
+        return '<li class="outil-mini"><a href="#/toolbox" class="pack-mini-titre">' + echapper(o.titre) + "</a> " + boutonOutil(o) + "</li>";
+      }).join("") + "</ul></section>";
+    }
+    if (!res.length) {
+      var tags = S.tousLesTags(D);
+      if (tags.length) html += '<section class="bloc"><h2>Tous les tags</h2><p class="tags">' + listeTags(tags) + "</p></section>";
+    }
+    html += "</section>";
+    main.innerHTML = html;
+    document.title = (q.trim() ? q.trim() + " · " : "") + "Recherche · " + D.site.nom;
+  }
+
+  function requeteCourante() {
+    var m = location.hash.match(/^#\/recherche\/?(.*)$/);
+    if (!m) return null;
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  }
+
+  // ------------------------------------------------------------------
   // Navigation
   // ------------------------------------------------------------------
   function idCourant() {
@@ -379,12 +420,17 @@
     var estRoulette = /^#\/roulette\/?$/.test(location.hash) && R.existe();
     var mp = location.hash.match(/^#\/p\/(.+)$/);
     var page = mp ? pages.filter(function (p) { return p.id === decodeURIComponent(mp[1]); })[0] : null;
-    var cle = page ? "p:" + page.id : id ? "n:" + id : estShop ? "shop" : estToolbox ? "toolbox" : estRoulette ? "roulette" : "accueil";
+    var requete = requeteCourante();
+    var champRecherche = document.getElementById("champ-recherche");
+    if (requete === null) champRecherche.value = "";
+    else if (document.activeElement !== champRecherche) champRecherche.value = requete;
+    var cle = requete !== null ? "recherche" : page ? "p:" + page.id : id ? "n:" + id : estShop ? "shop" : estToolbox ? "toolbox" : estRoulette ? "roulette" : "accueil";
     var memePage = cle === pageAffichee;
     var defilement = window.scrollY;
     var zone = document.getElementById("zone-arbre");
     var defilementArbre = zone ? zone.scrollLeft : 0;
-    if (page) pageLibre(page);
+    if (requete !== null) pageRecherche(requete);
+    else if (page) pageLibre(page);
     else if (id) pageFiche(id);
     else if (estShop) pageShop();
     else if (estToolbox) pageToolbox();
@@ -393,7 +439,7 @@
     document.getElementById("onglet-shop").classList.toggle("est-actif", estShop);
     document.getElementById("onglet-roulette").classList.toggle("est-actif", estRoulette);
     document.getElementById("onglet-toolbox").classList.toggle("est-actif", estToolbox);
-    document.getElementById("onglet-arbre").classList.toggle("est-actif", !page && !estShop && !estRoulette && !estToolbox);
+    document.getElementById("onglet-arbre").classList.toggle("est-actif", requete === null && !page && !estShop && !estRoulette && !estToolbox);
     document.querySelectorAll("[data-onglet-page]").forEach(function (a) {
       a.classList.toggle("est-actif", !!page && a.getAttribute("data-onglet-page") === page.id);
     });
@@ -404,7 +450,7 @@
       if (z) z.scrollLeft = defilementArbre;
     } else {
       window.scrollTo(0, 0);
-      if (pageAffichee !== null) main.focus({ preventScroll: true });
+      if (pageAffichee !== null && document.activeElement !== champRecherche) main.focus({ preventScroll: true });
     }
     pageAffichee = cle;
   }
@@ -454,12 +500,20 @@
     return mot.replace(/[A-ZÀ-Ý]/g, function (l) { return '<span class="entete-nom-accent">' + l + "</span>"; });
   });
 
-  var demande = document.getElementById("lien-demande");
-  if (D.site.demande) {
-    demande.href = D.site.demande;
-    demande.textContent = D.site.texteDemande;
-    demande.hidden = false;
-  }
+  // La barre de recherche : les résultats s'affichent pendant qu'on tape
+  var champ = document.getElementById("champ-recherche");
+  document.getElementById("recherche").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    champ.blur();
+  });
+  champ.addEventListener("input", function () {
+    var q = champ.value;
+    var cible = "#/recherche/" + encodeURIComponent(q);
+    if (requeteCourante() !== null) history.replaceState(null, "", cible);
+    else if (q.trim()) history.pushState(null, "", cible);
+    else return;
+    afficher();
+  });
 
   if (SEULE) {
     document.body.classList.add("page-seule");
@@ -473,6 +527,7 @@
   }
 
   window.addEventListener("hashchange", afficher);
+  window.addEventListener("popstate", afficher);
   P.abonner(function () {
     feterLesGains();
     compteur();

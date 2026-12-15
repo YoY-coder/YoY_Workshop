@@ -1,6 +1,12 @@
 ---
 titre: Fractal Riser
 branche: Audio, transitions et sample pack
+tags:
+  - riser
+  - transition
+  - sample
+  - resampling
+  - fx
 prerequis:
   - Whoosh, risers, impacts
 liens:

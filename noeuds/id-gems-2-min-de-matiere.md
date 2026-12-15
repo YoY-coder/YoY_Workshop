@@ -1,6 +1,11 @@
 ---
 titre: "ID gems : 2 min de matière"
 branche: Des ID gems aux happy accidents
+tags:
+  - idgem
+  - idée
+  - workflow
+  - happy accident
 prerequis:
   - resampling
 liens:

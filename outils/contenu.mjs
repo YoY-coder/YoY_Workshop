@@ -252,6 +252,8 @@ export function lireNoeud(id, texte) {
     branche: champs.branche || "Sans branche",
     prerequisTexte: enListe(champs.prerequis),
     liensTexte: enListe(champs.liens || champs.voir_aussi),
+    // Mots-clés pour la barre de recherche (vital, kick, ableton…)
+    tags: [...new Set(enListe(champs.tags).map((t) => String(t).trim()).filter(Boolean))],
     video: videoId ? { id: videoId, debut: debutVideo(lienVideo) } : null,
     telechargements: enListe(champs.telechargements).map(lireTelechargement),
     // Le tip et l'exercice peuvent être dans l'en-tête (admin) ou en sections « ## Tip » (à la main)

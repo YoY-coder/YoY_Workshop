@@ -132,7 +132,6 @@ export function construire({ silencieux = false } = {}) {
   if (!silencieux) {
     const nb = Object.keys(arbre.noeuds).length;
     console.log(`✔ Site fabriqué : ${nb} nœuds dans ${arbre.branches.length} branches, ${shop.packs.length} pack(s) dans le Shop, ${toolbox.packs.length} outil(s) dans la Toolbox, ${pages.length} page(s), ${nbLots} lot(s) dans la roulette.`);
-    if (!reglages.demande) console.log("⚠ réglages : ni formulaire_lien ni formulaire_email, le lien « Il me manque un truc » est masqué.");
     for (const a of arbre.avertissements) console.log(`⚠ ${a}`);
   }
   return arbre;
