@@ -261,7 +261,8 @@ export function lireNoeud(id, texte) {
     exercice: enHtml(String(champs.exercice || "").trim() || sections.exercice),
     texte: enHtml(sections.texte),
   };
-  noeud.bientot = !noeud.video && !noeud.tip && !noeud.exercice && !noeud.texte && noeud.telechargements.length === 0;
+  // Un simple texte de présentation ne suffit pas : sans vidéo, tip, exercice ni téléchargement, la fiche reste « bientôt »
+  noeud.bientot = !noeud.video && !noeud.tip && !noeud.exercice && noeud.telechargements.length === 0;
   return { noeud, avertissements };
 }
 
