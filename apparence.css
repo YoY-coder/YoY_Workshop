@@ -43,13 +43,13 @@
   --fleche-active: #ff5b1f;
 
   /* --- Une couleur par thème, dans l'ordre des thèmes des Réglages.
-         Tons chauds et contrastés ; le 6e, Techniques de sound design, est rose. --- */
+         Tons chauds et contrastés ; le 3e, Sound Design, est rose. --- */
   --branche-1: #ff5b1f;   /* orange */
   --branche-2: #ff9b42;   /* ambre */
-  --branche-3: #e9e1d3;   /* os */
+  --branche-3: #ff4fb0;   /* rose (Sound Design) */
   --branche-4: #ff3b4e;   /* rouge */
   --branche-5: #ffc760;   /* or */
-  --branche-6: #ff4fb0;   /* rose */
+  --branche-6: #e9e1d3;   /* os */
   --branche-7: #b7a4ff;   /* lilas */
   --branche-8: #8e979f;   /* gris */
 

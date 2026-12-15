@@ -1,6 +1,6 @@
 ---
 titre: "Vital : prise en main"
-branche: Des ID gems aux happy accidents
+branche: Random
 tags:
   - vital
   - synthèse

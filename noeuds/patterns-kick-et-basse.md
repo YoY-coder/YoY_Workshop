@@ -1,6 +1,6 @@
 ---
 titre: Patterns kick et basse
-branche: Kick et basse
+branche: Kick Bass
 tags:
   - kick
   - basse

@@ -1,6 +1,6 @@
 ---
 titre: Racks d’effets à sauvegarder
-branche: Racks et aléatoire
+branche: Random
 tags:
   - rack
   - effets

@@ -1,6 +1,6 @@
 ---
 titre: C’est quoi un kick ?
-branche: Kick et basse
+branche: Kick Bass
 tags:
   - kick
   - drums

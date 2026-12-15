@@ -1,6 +1,6 @@
 ---
 titre: One Knob Excitement
-branche: Racks et aléatoire
+branche: Random
 tags:
   - rack
   - saturation

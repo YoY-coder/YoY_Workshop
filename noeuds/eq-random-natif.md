@@ -1,6 +1,6 @@
 ---
 titre: EQ random natif
-branche: Racks et aléatoire
+branche: Random
 tags:
   - eq
   - aléatoire

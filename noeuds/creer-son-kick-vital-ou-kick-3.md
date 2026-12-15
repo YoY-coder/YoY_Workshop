@@ -1,6 +1,6 @@
 ---
 titre: "Créer son kick : Vital ou Kick 3"
-branche: Kick et basse
+branche: Kick Bass
 tags:
   - kick
   - vital

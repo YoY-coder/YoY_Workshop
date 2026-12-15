@@ -1,6 +1,6 @@
 ---
 titre: "Proba Generator : mélodies random"
-branche: Racks et aléatoire
+branche: Random
 tags:
   - mélodie
   - aléatoire

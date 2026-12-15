@@ -1,6 +1,6 @@
 ---
 titre: "Sidechain précis : ShaperBox ou Utility"
-branche: Kick et basse
+branche: Kick Bass
 tags:
   - sidechain
   - kick

@@ -1,6 +1,6 @@
 ---
 titre: Titre de la technique
-branche: Kick et basse
+branche: Kick Bass
 prerequis:
   - nom-du-fichier-d-un-autre-noeud
 liens:

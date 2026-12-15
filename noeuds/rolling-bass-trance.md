@@ -1,6 +1,6 @@
 ---
 titre: Rolling bass trance
-branche: Kick et basse
+branche: Kick Bass
 tags:
   - basse
   - trance

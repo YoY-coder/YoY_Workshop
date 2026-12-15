@@ -1,6 +1,6 @@
 ---
 titre: "Macros : une basse versatile"
-branche: Kick et basse
+branche: Kick Bass
 tags:
   - basse
   - macro

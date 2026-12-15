@@ -1,6 +1,6 @@
 ---
 titre: Resampling
-branche: Des ID gems aux happy accidents
+branche: Random
 tags:
   - resampling
   - audio

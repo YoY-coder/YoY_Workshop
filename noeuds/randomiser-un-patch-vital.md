@@ -1,6 +1,6 @@
 ---
 titre: Randomiser un patch Vital
-branche: Des ID gems aux happy accidents
+branche: Random
 tags:
   - vital
   - aléatoire
