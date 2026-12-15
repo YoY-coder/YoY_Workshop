@@ -172,3 +172,66 @@ test("sous-catégories : la fille rejoint sa mère (et son thème), dans l'ordre
   assert.equal(r.noeuds.x.parent, null);
   assert.ok(r.avertissements.some((a) => a.includes("x.md")));
 });
+
+test("admin : un thème des réglages sans technique est proposé quand même", async () => {
+  const { themesConnus } = await import("../outils/contenu.mjs");
+  const reglages = lireReglages("ordre_des_branches:\n  - Kick Bass\n  - Tout neuf");
+  const r = construireArbre([
+    { id: "a", texte: "---\ntitre: A\nbranche: kick bass\n---\n" },
+    { id: "b", texte: "---\ntitre: B\nbranche: Hors réglages\n---\n" },
+  ], reglages);
+  assert.deepEqual(r.branches.map((b) => b.nom), ["Kick Bass", "Hors réglages"]);
+  assert.deepEqual(themesConnus(reglages, r.branches), ["Kick Bass", "Tout neuf", "Hors réglages"]);
+});
+
+test("un titre ou un réglage qui est un nombre est lu comme du texte", () => {
+  const f = (id, titre) => ({ id, texte: `---\ntitre: ${titre}\nbranche: 2026\n---\n` });
+  const r = construireArbre([f("b", 909), f("a", 808)], lireReglages(""));
+  assert.deepEqual(r.branches[0].noeuds, ["a", "b"]);
+  assert.equal(r.noeuds.a.titre, "808");
+  assert.equal(r.branches[0].nom, "2026");
+  assert.deepEqual(construireShop([f("b", 909), f("a", 808)], {}).packs.map((p) => p.titre), ["808", "909"]);
+  const reglages = lireReglages("nom_du_site: 2026\nformulaire_email: 42");
+  assert.equal(reglages.nom, "2026");
+  assert.match(reglages.demande, /^mailto:42/);
+});
+
+test("« ## Tip » dans le texte libre reste affiché quand le tip est déjà dans l'en-tête", () => {
+  const corps = "Intro\n\n## Tip\nParagraphe gardé\n\n## Notes\nSuite\n";
+  const admin = lireNoeud("a", `---\ntitre: A\ntip: Le tip\n---\n${corps}`).noeud;
+  assert.match(admin.tip, /Le tip/);
+  for (const t of [/Intro/, /<h2>Tip<\/h2>/, /Paragraphe gardé/, /<h2>Notes<\/h2>/, /Suite/]) assert.match(admin.texte, t);
+  // Sans tip dans l'en-tête, rien ne change : « ## Tip » ouvre le tip, « ## Notes » le referme
+  const main = lireNoeud("b", `---\ntitre: B\n---\n${corps}`).noeud;
+  assert.match(main.tip, /Paragraphe gardé/);
+  assert.doesNotMatch(main.tip, /Suite/);
+  assert.doesNotMatch(main.texte, /Notes|Paragraphe/);
+});
+
+test("un lien dl.dropboxusercontent.com est déjà un téléchargement direct", () => {
+  const lien = "https://dl.dropboxusercontent.com/s/abc/kick.wav";
+  assert.deepEqual(lienDirect(lien), { lien, direct: true, dossier: false });
+});
+
+test("roulette : un nom qui commence par # ou contient | est gardé, un doublon est signalé au bon endroit", async () => {
+  const { construireButin } = await import("../outils/butin.mjs");
+  const b = construireButin({ commun: [
+    { nom: "#12 drone", lien: "https://x.test/a.wav" },
+    { nom: "Kick | Snare", lien: "https://x.test/b.wav" },
+    { nom: "Doublon", lien: "https://x.test/a.wav" },
+  ] }, {});
+  assert.deepEqual(b.raretes[0].lots.map((l) => l.nom), ["#12 drone", "Kick | Snare"]);
+  assert.equal(b.avertissements.length, 1);
+  assert.match(b.avertissements[0], /^butin\/commun\.yml lot 3 .*butin\/commun\.yml lot 1/);
+  // L'ancienne forme texte marche toujours, commentaires compris
+  const t = construireButin({ commun: "# commentaire\nA | https://x.test/a.wav" }, {});
+  assert.deepEqual(t.raretes[0].lots.map((l) => l.nom), ["A"]);
+});
+
+test("roulette : l'identifiant d'un lot ne change jamais (sinon les collections des élèves se vident)", async () => {
+  const { idLot, construireButin } = await import("../outils/butin.mjs");
+  const lien = "https://www.dropbox.com/scl/fi/abc/kick.wav?rlkey=xyz&dl=0";
+  assert.equal(idLot(lien), "1ls77iy");
+  assert.equal(idLot("fichiers/kick.wav"), "xmi1af");
+  assert.equal(construireButin({ commun: [{ nom: "Kick", lien: ` ${lien} ` }] }, {}).raretes[0].lots[0].id, "1ls77iy");
+});

@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, existsSync, rmSync, mkdirSync, cpSync, write
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import YAML from "yaml";
-import { construireArbre, lireReglages, lirePage } from "./contenu.mjs";
+import { construireArbre, lireReglages, lirePage, themesConnus } from "./contenu.mjs";
 import { ecrireAdmin } from "./admin.mjs";
 import { construireShop } from "./shop.mjs";
 import { construireButin, RARETES } from "./butin.mjs";
@@ -127,7 +127,7 @@ export function construire({ silencieux = false } = {}) {
     .replace("<head>", '<head>\n  <base href="../">')
     .replace('<script src="donnees.js">', '<script>window.PAGE_SEULE = "toolbox";</script>\n  <script src="donnees.js">')
     .replace(/<title>[^<]*<\/title>/, `<title>${echapper(reglages.toolboxTitre)} · ${echapper(reglages.nom)}</title>`));
-  ecrireAdmin(dist, { branches: arbre.branches.map((b) => b.nom) });
+  ecrireAdmin(dist, { branches: themesConnus(reglages, arbre.branches) });
 
   if (!silencieux) {
     const nb = Object.keys(arbre.noeuds).length;

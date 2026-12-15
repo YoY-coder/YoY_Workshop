@@ -133,8 +133,8 @@ export function lienDirect(lien) {
     return { lien, direct: false, dossier: false };
   }
   const hote = url.hostname.toLowerCase();
+  if (hote === "dl.dropboxusercontent.com") return { lien: url.href, direct: true, dossier: false };
   if (hote === "dropbox.com" || hote.endsWith(".dropbox.com")) {
-    if (hote === "dl.dropboxusercontent.com") return { lien: url.href, direct: true, dossier: false };
     url.hostname = "www.dropbox.com";
     url.searchParams.delete("raw");
     url.searchParams.set("dl", "1");
@@ -178,22 +178,27 @@ export function lireTelechargement(texte) {
 
 const SECTIONS = { tip: "tip", astuce: "tip", exercice: "exercice", exo: "exercice" };
 
-export function decouperCorps(corps) {
+/**
+ * @param dejaRemplis  { tip, exercice } : vrai si la partie est déjà remplie dans l'en-tête.
+ *                     Un « ## Tip » du corps est alors un simple sous-titre du texte libre.
+ */
+export function decouperCorps(corps, dejaRemplis = {}) {
   const resultat = { tip: "", exercice: "", texte: "" };
   let courante = "texte";
   const morceaux = { tip: [], exercice: [], texte: [] };
   for (const ligne of corps.split("\n")) {
     const titre = ligne.match(/^##\s+(.+?)\s*$/);
     if (titre) {
-      const section = SECTIONS[normaliser(titre[1])];
-      if (section) {
+      const nom = normaliser(titre[1]);
+      const section = SECTIONS[nom];
+      if (section && !dejaRemplis[section]) {
         courante = section;
         continue;
       }
-      if (normaliser(titre[1]) === "texte libre" || normaliser(titre[1]) === "notes") {
-        courante = "texte";
-        continue;
-      }
+      // « ## Notes » referme un tip ou un exercice ; au milieu du texte libre, c'est un sous-titre
+      const separateur = nom === "texte libre" || (nom === "notes" && courante !== "texte");
+      if (section || separateur) courante = "texte";
+      if (separateur) continue;
     }
     // Les commentaires <!-- ... --> du modèle ne s'affichent pas
     morceaux[courante].push(ligne);
@@ -239,7 +244,8 @@ export function lirePage(id, texte) {
 
 export function lireNoeud(id, texte) {
   const { champs, corps } = lireEntete(texte);
-  const sections = decouperCorps(corps);
+  const tip = String(champs.tip || "").trim(), exercice = String(champs.exercice || "").trim();
+  const sections = decouperCorps(corps, { tip: !!tip, exercice: !!exercice });
   const lienVideo = champs.video || champs.youtube || "";
   const videoId = idYoutube(lienVideo);
   const avertissements = [];
@@ -248,8 +254,9 @@ export function lireNoeud(id, texte) {
 
   const noeud = {
     id,
-    titre: champs.titre || id,
-    branche: champs.branche || "Sans branche",
+    // String : « titre: 808 » est lu comme un nombre
+    titre: String(champs.titre || id),
+    branche: String(champs.branche || "Sans branche"),
     prerequisTexte: enListe(champs.prerequis),
     liensTexte: enListe(champs.liens || champs.voir_aussi),
     // Sous-catégorie : la technique « mère » dans laquelle on zoome sur la carte (ex. Les modes de warp)
@@ -260,8 +267,8 @@ export function lireNoeud(id, texte) {
     video: videoId ? { id: videoId, debut: debutVideo(lienVideo) } : null,
     telechargements: enListe(champs.telechargements).map(lireTelechargement),
     // Le tip et l'exercice peuvent être dans l'en-tête (admin) ou en sections « ## Tip » (à la main)
-    tip: enHtml(String(champs.tip || "").trim() || sections.tip),
-    exercice: enHtml(String(champs.exercice || "").trim() || sections.exercice),
+    tip: enHtml(tip || sections.tip),
+    exercice: enHtml(exercice || sections.exercice),
     texte: enHtml(sections.texte),
   };
   // Un simple texte de présentation ne suffit pas : sans vidéo, tip, exercice ni téléchargement, la fiche reste « bientôt »
@@ -413,14 +420,24 @@ function ordreTitre(a, b) {
   return a.titre.localeCompare(b.titre, "fr");
 }
 
+/** Les thèmes proposés dans l'admin : ceux des réglages (même encore vides), puis ceux trouvés dans les fiches */
+export function themesConnus(reglages, branches) {
+  const themes = [];
+  for (const nom of [...reglages.branches, ...branches.map((b) => b.nom)]) {
+    if (!themes.some((t) => normaliser(t) === normaliser(nom))) themes.push(nom);
+  }
+  return themes;
+}
+
 // ---------------------------------------------------------------------------
 // reglages.yml (ou ancien reglages.txt) : même format que l'en-tête d'un nœud, sans les ---
 // ---------------------------------------------------------------------------
 
 export function lireReglages(texte) {
   const { champs } = lireEntete(`---\n${texte.replace(/\r\n?/g, "\n")}\n---\n`);
-  const email = (champs.formulaire_email || champs.email || "").trim();
-  const lien = (champs.formulaire_lien || champs.formulaire || "").trim();
+  const texteDe = (valeur, defaut = "") => String(valeur || defaut); // « nom_du_site: 2026 » est lu comme un nombre
+  const email = texteDe(champs.formulaire_email || champs.email).trim();
+  const lien = texteDe(champs.formulaire_lien || champs.formulaire).trim();
   let demande = "";
   if (/^https?:\/\//i.test(lien)) demande = lien;
   else if (email) {
@@ -428,15 +445,15 @@ export function lireReglages(texte) {
     demande = `mailto:${email}?subject=${sujet}`;
   }
   return {
-    nom: champs.nom_du_site || champs.nom || "Arbre de compétences",
-    sousTitre: champs.sous_titre || "",
-    texteDemande: champs.texte_du_lien || "Il me manque un truc",
-    shopTitre: champs.shop_titre || "Shop",
-    toolboxTitre: champs.toolbox_titre || "Toolbox",
-    toolboxIntro: champs.toolbox_intro || "",
+    nom: texteDe(champs.nom_du_site || champs.nom, "Arbre de compétences"),
+    sousTitre: texteDe(champs.sous_titre),
+    texteDemande: texteDe(champs.texte_du_lien, "Il me manque un truc"),
+    shopTitre: texteDe(champs.shop_titre, "Shop"),
+    toolboxTitre: texteDe(champs.toolbox_titre, "Toolbox"),
+    toolboxIntro: texteDe(champs.toolbox_intro),
     toolboxGumroad: String(champs.toolbox_gumroad_lien || "").trim(),
     toolboxGumroadTexte: String(champs.toolbox_gumroad_texte || "").trim() || "Visit my Gumroad",
-    rouletteTitre: champs.roulette_titre || "Roulette",
+    rouletteTitre: texteDe(champs.roulette_titre, "Roulette"),
     titresDeNiveau: enListe(champs.titres_de_niveau),
     garantie: parseInt(champs.garantie_tous_les, 10),
     raretes: Object.fromEntries(["commun", "rare", "epique", "legendaire"].map((id) => {
@@ -445,7 +462,7 @@ export function lireReglages(texte) {
       const [nom, chance] = objet ? [String(objet.nom ?? ""), String(objet.chance ?? "")] : String(champs[id] || "").split("|").map((x) => x.trim());
       return [id, { nom: (nom || "").trim(), chance: chance === undefined || String(chance).trim() === "" ? NaN : Number(String(chance).replace("%", "").replace(",", ".")) }];
     })),
-    shopIntro: champs.shop_intro || "",
+    shopIntro: texteDe(champs.shop_intro),
     demande,
     branches: enListe(champs.ordre_des_branches || champs.branches),
   };
